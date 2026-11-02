@@ -11,6 +11,8 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
+import cartRouter from "./routes/cart.routes.js";
+
 
 const app = express();
 
@@ -42,6 +44,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/products", productRouter);
+app.use("/api/cart", cartRouter);
 
 // Unknown API routes
 app.use("/api", (req, res) => {

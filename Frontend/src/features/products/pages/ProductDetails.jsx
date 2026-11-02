@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useSelector } from "react-redux";
 import { useProduct } from "../hook/useProduct";
+import { useCart } from "../../cart/hook/useCart";
 import { Navbar, Footer, HOME_STYLES } from "./Home";
 import { PATHS } from "../../../App/paths";
 import { attributesOf, optionGroups, isColorKey, hasPriceRange } from "../utils/variants";
@@ -291,6 +292,7 @@ const ProductDetails = () => {
   const { handleGetProductById, handleGetAllProducts } = useProduct();
   const allProducts = useSelector((state) => state.products.products);
   const user = useSelector((state) => state.auth?.user);
+  const { handleAddItem } = useCart();
 
   const [product, setProduct] = useState(null);
   const [status, setStatus] = useState("loading"); // loading | ready | missing | error
