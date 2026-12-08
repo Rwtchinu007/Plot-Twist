@@ -1,13 +1,15 @@
-import { Outlet, ScrollRestoration } from "react-router";
-import ToastViewport from "./ToastViewport";
+import React from 'react'
+import Nav from '../features/Shared/Components/Nav'
+import { Outlet } from 'react-router'
 
-// Wraps every route so navigation always starts at the top of the page
-const RootLayout = () => (
-  <>
-    <ScrollRestoration />
-    <Outlet />
-    <ToastViewport />
-  </>
-);
+const AppLayout = () => {
+    return (
+        <>
+            <Nav />
+            <Outlet />
+        </>
 
-export default RootLayout;
+    )
+}
+
+export default AppLayout

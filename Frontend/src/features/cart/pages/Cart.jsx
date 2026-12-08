@@ -1,304 +1,499 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
-import { useDispatch, useSelector } from "react-redux";
-import CartItem from "../components/CartItem";
-import OrderSummary, { CheckoutButton } from "../components/OrderSummary";
-import SavedForLater from "../components/SavedForLater";
-import RecommendedProducts from "../components/RecommendedProducts";
-import PincodeCheck from "../components/PincodeCheck";
-import VariantModal from "../components/VariantModal";
-import { ConfirmDialog } from "../components/Dialog";
-import { EmptyCart, CartError, CartSkeleton } from "../components/CartStates";
-import { CART_STYLES, ui } from "../components/cartStyles";
-import { ChevronRightIcon, InfoIcon, AlertIcon, CloseIcon, LockIcon } from "../components/icons";
-import { useCart } from "../hook/useCart";
-import { useProduct } from "../../products/hook/useProduct";
-import {
-  selectCartLines,
-  selectCartTotals,
-  selectSavedLines,
-  selectPriceChanges,
-  applyCoupon,
-  removeCoupon,
-  setGiftWrap,
-  setNote,
-  setPincode,
-  dismissPriceNotice,
-} from "../state/cart.slice";
-import { formatINR, estimateDelivery } from "../utils/cart.utils";
-import { MOCK_CART, MOCK_RECOMMENDATIONS } from "../data/mockCart";
-import { toast } from "../../../App/toast";
-import { PATHS } from "../../../App/paths";
+import React, { useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { useCart } from '../hook/useCart'
+import { Link, useNavigate } from 'react-router'
 
-const DEFAULT_DELIVERY_DAYS = 4;
+/* ─── Inline styles & tokens matching the "Avenue Montaigne" design system ─── */
+const tokens = {
+    surface: '#fbf9f6',
+    surfaceLow: '#f5f3f0',
+    surfaceLowest: '#ffffff',
+    surfaceHigh: '#eae8e5',
+    surfaceHighest: '#e4e2df',
+    onSurface: '#1b1c1a',
+    onSurfaceVariant: '#4d463a',
+    secondary: '#7A6E63',
+    muted: '#B5ADA3',
+    primary: '#C9A96E',
+    primaryDark: '#745a27',
+    outlineVariant: '#d0c5b5',
+    outline: '#7f7668',
+}
 
-const Notice = ({ tone = "info", children, onDismiss }) => (
-  <div role="status" className={`animate-cart-in flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm leading-relaxed ${
-    tone === "warn" ? "bg-warn-soft border-warn/25 text-warn" : "bg-accent-soft border-accent/40 text-ink/85"
-  }`}>
-    {tone === "warn" ? <AlertIcon className="w-5 h-5 shrink-0 text-warn" /> : <InfoIcon className="w-5 h-5 shrink-0 text-primary" />}
-    <div className="flex-1">{children}</div>
-    {onDismiss && (
-      <button type="button" onClick={onDismiss} aria-label="Dismiss notice"
-        className={`-mr-1 grid place-items-center w-7 h-7 rounded-md text-ink/60 hover:text-ink ${ui.focus}`}>
-        <CloseIcon className="w-4 h-4" />
-      </button>
-    )}
-  </div>
-);
+const Cart = () => {
+    const cartItems = useSelector(state => state.cart.items)
+    const { handleGetCart } = useCart()
+    const navigate = useNavigate()
 
-const CartPage = () => {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const cart = useCart();
-  const { handleGetAllProducts } = useProduct();
+    /* Local quantity state — key: cartItem._id, value: number */
+    const [quantities, setQuantities] = useState({})
 
-  const user = useSelector((s) => s.auth.user);
-  const { status, error, source, giftWrap, note, pincode, priceNoticeDismissed } = useSelector((s) => s.cart);
-  const catalogue = useSelector((s) => s.products.products);
-  const lines = useSelector(selectCartLines);
-  const saved = useSelector(selectSavedLines);
-  const totals = useSelector(selectCartTotals);
-  const priceChanges = useSelector(selectPriceChanges);
+    useEffect(() => {
+        handleGetCart()
+    }, [])
 
-  const [modal, setModal] = useState(null); // { mode: "edit", line } | { mode: "add", product }
-  const [confirm, setConfirm] = useState(null); // { type: "last", id } | { type: "all" }
-  const [checkingOut, setCheckingOut] = useState(false);
+    /* Sync local qty state when cartItems arrive */
+    useEffect(() => {
+        if (cartItems?.length) {
+            const initial = {}
+            cartItems.forEach(item => {
+                initial[item._id] = item.quantity ?? 1
+            })
+            setQuantities(initial)
+        }
+    }, [cartItems])
 
-  const deliveryDays = (pincode && estimateDelivery(pincode).days) || DEFAULT_DELIVERY_DAYS;
-  const demo = params.get("demo") === "1";
-  const unitCount = lines.reduce((n, l) => n + l.quantity, 0);
-
-  useEffect(() => {
-    document.title = "Shopping Cart | Snitch";
-  }, []);
-
-  // Recommendations come from the storefront catalogue
-  useEffect(() => {
-    handleGetAllProducts().catch(() => {});
-  }, [handleGetAllProducts]);
-
-  // /cart?demo=1 shows realistic mock data for guests (never persisted)
-  const demoLoaded = useRef(false);
-  useEffect(() => {
-    if (demo && !demoLoaded.current && status === "ready" && source !== "server") {
-      demoLoaded.current = true;
-      cart.loadDemoCart(MOCK_CART);
+    const changeQty = (id, delta) => {
+        setQuantities(prev => ({
+            ...prev,
+            [id]: Math.max(1, (prev[id] ?? 1) + delta),
+        }))
     }
-  }, [demo, status, source, cart]);
 
-  const recommendations = useMemo(() => {
-    const inCart = new Set(lines.map((l) => l.product._id));
-    const real = (catalogue || []).filter((p) => !inCart.has(String(p._id))).slice(0, 10);
-    return real.length ? real : source === "demo" ? MOCK_RECOMMENDATIONS : [];
-  }, [catalogue, lines, source]);
+    /* ─── Derived totals ─── */
+    const subtotal = cartItems?.reduce((sum, item) => {
+        const qty = quantities[item._id] ?? item.quantity ?? 1
+        return sum + (item.price?.amount ?? 0) * qty
+    }, 0) ?? 0
 
-  /* ─── Handlers ─────────────────────────────────────────────────────── */
-  const onLimit = (max) => toast.info(max === 1 ? "Only 1 piece available in this option" : `You can add up to ${max} of this item — that's all we have`);
+    const freeShippingThreshold = 15000
+    const shippingFree = subtotal >= freeShippingThreshold
+    const totalPieces = cartItems?.length ?? 0
 
-  const quickAdd = async (product) => {
-    const variants = product.variants || [];
-    if (variants.length > 1) {
-      setModal({ mode: "add", product });
-      return false;
+    /* ─── Helpers ─── */
+    const getVariantDetails = (product, variantId) => {
+        if (!product?.variants || !variantId) return null
+        return product.variants.find(v => v._id === variantId) ?? null
     }
-    const result = await cart.addToCart({ product, variant: variants[0] || null });
-    if (result.ok) toast.success(`Added “${product.title}” to cart`);
-    else toast.error(result.message);
-    return result.ok;
-  };
 
-  const confirmModal = async (variant) => {
-    if (modal.mode === "edit") {
-      const result = await cart.changeVariant(modal.line._id, variant);
-      if (result.ok) toast.success("Item updated");
-      return result;
+    const getDisplayImage = (product, variant) => {
+        if (variant?.images?.length) return variant.images[0].url
+        if (product?.images?.length) return product.images[0].url
+        return null
     }
-    const result = await cart.addToCart({ product: modal.product, variant });
-    if (result.ok) toast.success(`Added “${modal.product.title}” to cart`);
-    return result;
-  };
 
-  const runConfirm = () => {
-    if (confirm.type === "all") cart.clearCart();
-    else cart.removeItem(confirm.id, { undo: false });
-    toast.success(confirm.type === "all" ? "Your cart has been cleared" : "Item removed");
-    setConfirm(null);
-  };
+    const formatCurrency = (amount, currency = 'INR') =>
+        `${currency} ${Number(amount).toLocaleString('en-IN')}`
 
-  const checkout = async () => {
-    if (source === "demo") return toast.info("This is a demo cart — add real products to check out");
-    if (!user) {
-      toast.info("Sign in to complete your order — your cart will be saved");
-      return navigate(PATHS.login, { state: { from: { pathname: "/cart" } } });
-    }
-    setCheckingOut(true);
-    // API: POST /api/orders/checkout { coupons, giftWrap, note, pincode } → { orderId, paymentSession }
-    // then navigate(`/checkout/${orderId}`) or open the payment gateway.
-    await new Promise((r) => setTimeout(r, 900));
-    setCheckingOut(false);
-    toast.info("Checkout is coming soon");
-  };
-
-  /* ─── Render ───────────────────────────────────────────────────────── */
-  const loading = status === "idle" || status === "loading";
-  const hasItems = lines.length > 0;
-
-  return (
-    <div className="min-h-screen bg-cream text-ink/75 font-sans antialiased">
-      <style>{CART_STYLES}</style>
-
-      <header className="bg-primary text-cream">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="font-display font-extrabold text-2xl sm:text-[26px] tracking-tight text-cream rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">SNITCH</Link>
-          <span className="inline-flex items-center gap-2 text-xs sm:text-sm text-cream/80">
-            <LockIcon className="w-4 h-4 text-accent" /> 100% secure checkout
-          </span>
-        </div>
-      </header>
-
-      <main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 ${hasItems ? "pb-32 lg:pb-12" : ""}`}>
-        <nav aria-label="Breadcrumb">
-          <ol className="flex items-center gap-1.5 text-sm text-ink/60">
-            <li><Link to="/" className={`rounded hover:text-primary transition duration-200 ${ui.focus}`}>Home</Link></li>
-            <li aria-hidden="true"><ChevronRightIcon className="w-3.5 h-3.5" /></li>
-            <li aria-current="page" className="text-ink/85">Cart</li>
-          </ol>
-        </nav>
-
-        <div className="mt-3 mb-8 flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-ink">Shopping Cart</h1>
-          {!loading && hasItems && (
-            <span className="inline-flex items-center h-7 px-3 rounded-full bg-primary/10 text-primary text-sm font-medium tabular-nums">
-              {unitCount} {unitCount === 1 ? "item" : "items"}
-            </span>
-          )}
-          {source === "demo" && <span className="inline-flex items-center h-7 px-3 rounded-full bg-accent-soft text-accent-ink text-xs font-medium">Demo data</span>}
-        </div>
-
-        {loading ? (
-          <CartSkeleton />
-        ) : status === "error" ? (
-          <CartError message={error} onRetry={cart.loadCart} />
-        ) : !hasItems ? (
-          <EmptyCart>
-            <SavedForLater lines={saved} onMoveToCart={cart.moveToCart} onWishlist={cart.moveSavedToWishlist} onRemove={cart.removeSaved} />
-            <RecommendedProducts products={recommendations} onAdd={quickAdd} title="Popular right now" />
-          </EmptyCart>
-        ) : (
-          <div className="flex flex-col gap-12">
-            <div className="grid lg:grid-cols-3 gap-6 items-start">
-              {/* ─── Items ─── */}
-              <div className="lg:col-span-2 flex flex-col gap-6 min-w-0">
-                {priceChanges.length > 0 && !priceNoticeDismissed && (
-                  <Notice onDismiss={() => dispatch(dismissPriceNotice())}>
-                    <span className="font-medium text-ink">Price updated for {priceChanges.length} {priceChanges.length === 1 ? "item" : "items"}</span>
-                    {" "}since you added {priceChanges.length === 1 ? "it" : "them"}:{" "}
-                    {priceChanges.map((l) => `${l.product.title} (${l.priceChange < 0 ? "−" : "+"}${formatINR(Math.abs(l.priceChange))})`).join(", ")}.
-                  </Notice>
-                )}
-                {totals.unavailableCount > 0 && (
-                  <Notice tone="warn">
-                    {totals.unavailableCount} {totals.unavailableCount === 1 ? "item is" : "items are"} out of stock and won't be included in your total.
-                  </Notice>
-                )}
-
-                <PincodeCheck pincode={pincode} onChange={(code) => dispatch(setPincode(code))} />
-
-                <section aria-labelledby="items-title">
-                  <div className="mb-3 flex items-center justify-between">
-                    <h2 id="items-title" className="text-sm font-medium text-ink/60">
-                      {lines.length} {lines.length === 1 ? "product" : "products"} in your bag
-                    </h2>
-                    <button type="button" onClick={() => setConfirm({ type: "all" })} className={`${ui.textBtn} h-8 px-2 hover:text-[#A8443C] ${ui.focus}`}>
-                      Remove all
-                    </button>
-                  </div>
-                  <ul className="flex flex-col">
-                    {lines.map((line, i) => (
-                      <CartItem
-                        key={line._id}
-                        line={line}
-                        index={i}
-                        deliveryDays={deliveryDays}
-                        isLast={lines.length === 1}
-                        onQuantity={cart.changeQuantity}
-                        onLimit={onLimit}
-                        onRemove={cart.removeItem}
-                        onConfirmRemove={(id) => setConfirm({ type: "last", id })}
-                        onSaveForLater={cart.saveForLater}
-                        onWishlist={cart.moveToWishlist}
-                        onEdit={(l) => setModal({ mode: "edit", line: l })}
-                      />
-                    ))}
-                  </ul>
-                </section>
-
-                <SavedForLater lines={saved} onMoveToCart={cart.moveToCart} onWishlist={cart.moveSavedToWishlist} onRemove={cart.removeSaved} />
-              </div>
-
-              {/* ─── Summary ─── */}
-              <aside id="order-summary" className="lg:sticky lg:top-24 scroll-mt-6">
-                <OrderSummary
-                  totals={totals}
-                  coupons={totals.appliedCoupons}
-                  onApplyCoupon={(code) => {
-                    dispatch(applyCoupon(code));
-                    toast.success(`Coupon ${code} applied`);
-                  }}
-                  onRemoveCoupon={(code) => dispatch(removeCoupon(code))}
-                  giftWrap={giftWrap}
-                  onGiftWrap={(v) => dispatch(setGiftWrap(v))}
-                  note={note}
-                  onNote={(v) => dispatch(setNote(v))}
-                  onCheckout={checkout}
-                  checkingOut={checkingOut}
+    /* ─── Empty state ─── */
+    if (!cartItems?.length) {
+        return (
+            <>
+                <link
+                    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
+                    rel="stylesheet"
                 />
-              </aside>
+                <div
+                    className="min-h-screen flex flex-col"
+                    style={{ backgroundColor: tokens.surface, fontFamily: "'Inter', sans-serif" }}
+                >
+                    {/* Nav */}
+                    <nav
+                        className="px-8 lg:px-16 xl:px-24 pt-10 pb-6 flex items-center justify-between"
+                        style={{ borderBottom: `1px solid ${tokens.surfaceHighest}` }}
+                    >
+                        <Link
+                            to="/"
+                            className="text-sm font-medium tracking-[0.35em] uppercase hover:opacity-80 transition-opacity"
+                            style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.primary }}
+                        >
+                            Snitch.
+                        </Link>
+                        <button
+                            onClick={() => navigate(-1)}
+                            className="text-[10px] uppercase tracking-[0.22em] font-medium transition-colors hover:opacity-70"
+                            style={{ color: tokens.secondary }}
+                        >
+                            Return to Archive
+                        </button>
+                    </nav>
+
+                    <div className="flex-1 flex flex-col items-center justify-center gap-6 pb-24 px-8">
+                        <p
+                            className="text-5xl md:text-6xl font-light leading-tight"
+                            style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
+                        >
+                            Your selection is empty.
+                        </p>
+                        <p
+                            className="text-[10px] uppercase tracking-[0.22em]"
+                            style={{ color: tokens.muted }}
+                        >
+                            Curate your collection
+                        </p>
+                        <Link
+                            to="/"
+                            className="mt-4 px-10 py-4 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300"
+                            style={{
+                                backgroundColor: tokens.onSurface,
+                                color: tokens.surface,
+                            }}
+                            onMouseEnter={e => {
+                                e.currentTarget.style.backgroundColor = tokens.primary
+                                e.currentTarget.style.color = tokens.onSurface
+                            }}
+                            onMouseLeave={e => {
+                                e.currentTarget.style.backgroundColor = tokens.onSurface
+                                e.currentTarget.style.color = tokens.surface
+                            }}
+                        >
+                            Explore the Archive
+                        </Link>
+                    </div>
+                </div>
+            </>
+        )
+    }
+
+    return (
+        <>
+            {/* Google Fonts */}
+            <link
+                href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
+                rel="stylesheet"
+            />
+
+            <div
+                className="min-h-screen pb-24 selection:bg-[#C9A96E]/30"
+                style={{ backgroundColor: tokens.surface, fontFamily: "'Inter', sans-serif" }}
+            >
+               
+
+                {/* ── Main Content ── */}
+                <div className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24 pt-12 lg:pt-20">
+                    <div className="flex flex-col lg:flex-row gap-12 lg:gap-20 items-start">
+
+                        {/* ═══════════════════════════════════════════════
+                            LEFT COLUMN — Cart Items (65%)
+                        ═══════════════════════════════════════════════ */}
+                        <div className="w-full lg:w-[65%]">
+                            {/* Heading */}
+                            <div className="mb-10">
+                                <h1
+                                    className="font-light leading-[1.05] mb-2"
+                                    style={{
+                                        fontFamily: "'Cormorant Garamond', serif",
+                                        color: tokens.onSurface,
+                                        fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
+                                    }}
+                                >
+                                    Your Selection
+                                </h1>
+                                <p
+                                    className="text-[10px] uppercase tracking-[0.24em] font-medium"
+                                    style={{ color: tokens.muted }}
+                                >
+                                    {totalPieces} {totalPieces === 1 ? 'piece' : 'pieces'}
+                                </p>
+                            </div>
+
+                            {/* ── Cart Item List ── */}
+                            <div className="flex flex-col gap-6">
+                                {cartItems.map(item => {
+                                    const { product, variant: variantId, price, _id } = item
+                                    const variantDetail = getVariantDetails(product, variantId)
+                                    const imageUrl = getDisplayImage(product, variantDetail)
+                                    const displayPrice = price ?? variantDetail?.price ?? product?.price
+                                    const qty = quantities[_id] ?? item.quantity ?? 1
+                                    const attributes = variantDetail?.attributes ?? {}
+                                    const stock = variantDetail?.stock
+
+                                    return (
+                                        <div
+                                            key={_id}
+                                            className="flex gap-6 md:gap-8 p-6 md:p-8 transition-all duration-300"
+                                            style={{ backgroundColor: tokens.surfaceLow }}
+                                        >
+                                            {/* Product Image */}
+                                            <div
+                                                className="flex-shrink-0 overflow-hidden"
+                                                style={{
+                                                    width: 'clamp(100px, 15vw, 160px)',
+                                                    aspectRatio: '4/5',
+                                                    backgroundColor: tokens.surfaceHighest,
+                                                }}
+                                            >
+                                                {imageUrl ? (
+                                                    <img
+                                                        src={imageUrl}
+                                                        alt={product?.title}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                ) : (
+                                                    <div
+                                                        className="w-full h-full flex items-center justify-center"
+                                                        style={{ backgroundColor: tokens.surfaceHigh }}
+                                                    />
+                                                )}
+                                            </div>
+
+                                            {/* Product Info */}
+                                            <div className="flex-1 flex flex-col justify-between">
+                                                <div>
+                                                    {/* Title */}
+                                                    <h2
+                                                        className="font-light leading-tight mb-3"
+                                                        style={{
+                                                            fontFamily: "'Cormorant Garamond', serif",
+                                                            fontSize: 'clamp(1.2rem, 2.5vw, 1.6rem)',
+                                                            color: tokens.onSurface,
+                                                        }}
+                                                    >
+                                                        {product?.title}
+                                                    </h2>
+
+                                                    {/* Variant Attribute Chips */}
+                                                    {Object.keys(attributes).length > 0 && (
+                                                        <div className="flex flex-wrap gap-2 mb-3">
+                                                            {Object.entries(attributes).map(([key, val]) => (
+                                                                <span
+                                                                    key={key}
+                                                                    className="px-3 py-1 text-[9px] uppercase tracking-[0.18em] font-medium"
+                                                                    style={{
+                                                                        backgroundColor: tokens.primary,
+                                                                        color: '#fff',
+                                                                    }}
+                                                                >
+                                                                    {val}
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    )}
+
+                                                    {/* Price */}
+                                                    <p
+                                                        className="text-[11px] uppercase tracking-[0.2em] font-medium mb-1"
+                                                        style={{ color: tokens.onSurface }}
+                                                    >
+                                                        {displayPrice
+                                                            ? formatCurrency(displayPrice.amount, displayPrice.currency)
+                                                            : '—'}
+                                                    </p>
+
+                                                    {/* Stock */}
+                                                    {stock !== undefined && (
+                                                        <p
+                                                            className="text-[10px] uppercase tracking-[0.15em] mb-4"
+                                                            style={{ color: tokens.muted }}
+                                                        >
+                                                            {stock > 0 ? `${stock} in stock` : 'Out of stock'}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                {/* Bottom Row: Quantity + Remove */}
+                                                <div className="flex items-center justify-between flex-wrap gap-4">
+                                                    {/* Quantity Stepper */}
+                                                    <div
+                                                        className="flex items-center"
+                                                        style={{ border: `1px solid ${tokens.outlineVariant}` }}
+                                                    >
+                                                        <button
+                                                            id={`qty-dec-${_id}`}
+                                                            onClick={() => changeQty(_id, -1)}
+                                                            className="w-9 h-9 flex items-center justify-center text-sm font-light transition-colors hover:opacity-60"
+                                                            style={{ color: tokens.onSurface, borderRight: `1px solid ${tokens.outlineVariant}` }}
+                                                            aria-label="Decrease quantity"
+                                                        >
+                                                            −
+                                                        </button>
+                                                        <span
+                                                            className="w-10 text-center text-[11px] tracking-[0.12em] font-medium select-none"
+                                                            style={{ color: tokens.onSurface }}
+                                                        >
+                                                            {qty}
+                                                        </span>
+                                                        <button
+                                                            id={`qty-inc-${_id}`}
+                                                            onClick={() => changeQty(_id, 1)}
+                                                            className="w-9 h-9 flex items-center justify-center text-sm font-light transition-colors hover:opacity-60"
+                                                            style={{ color: tokens.onSurface, borderLeft: `1px solid ${tokens.outlineVariant}` }}
+                                                            aria-label="Increase quantity"
+                                                        >
+                                                            +
+                                                        </button>
+                                                    </div>
+
+                                                    {/* Remove */}
+                                                    <button
+                                                        id={`remove-${_id}`}
+                                                        className="text-[10px] uppercase tracking-[0.22em] font-medium transition-all duration-200 hover:underline hover:opacity-70"
+                                                        style={{ color: tokens.muted }}
+                                                    >
+                                                        Remove
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+
+                            {/* Policy strip */}
+                            <div
+                                className="mt-10 pt-8 grid grid-cols-3 gap-4 text-[10px] uppercase tracking-[0.12em]"
+                                style={{ borderTop: `1px solid ${tokens.surfaceHighest}`, color: tokens.muted }}
+                            >
+                                <div>
+                                    <p className="font-medium mb-1" style={{ color: tokens.secondary }}>Shipping</p>
+                                    <p>Complimentary over INR 15,000</p>
+                                </div>
+                                <div>
+                                    <p className="font-medium mb-1" style={{ color: tokens.secondary }}>Returns</p>
+                                    <p>Within 14 days of delivery</p>
+                                </div>
+                                <div>
+                                    <p className="font-medium mb-1" style={{ color: tokens.secondary }}>Authenticity</p>
+                                    <p>100% Guaranteed</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* ═══════════════════════════════════════════════
+                            RIGHT COLUMN — Order Summary (35%, Sticky)
+                        ═══════════════════════════════════════════════ */}
+                        <div className="w-full lg:w-[35%] lg:sticky lg:top-28">
+                            <div
+                                className="p-8"
+                                style={{ backgroundColor: tokens.surfaceLowest, boxShadow: '0 20px 40px rgba(27,28,26,0.04)' }}
+                            >
+                                {/* Heading */}
+                                <h2
+                                    className="font-light mb-6"
+                                    style={{
+                                        fontFamily: "'Cormorant Garamond', serif",
+                                        fontSize: '1.75rem',
+                                        color: tokens.onSurface,
+                                    }}
+                                >
+                                    The Total
+                                </h2>
+
+                                {/* Tonal divider */}
+                                <div className="mb-6" style={{ height: 1, backgroundColor: tokens.surfaceHighest }} />
+
+                                {/* Line items */}
+                                <div className="flex flex-col gap-4 mb-6">
+                                    <div className="flex justify-between items-baseline">
+                                        <span
+                                            className="text-[10px] uppercase tracking-[0.18em]"
+                                            style={{ color: tokens.secondary }}
+                                        >
+                                            Subtotal
+                                        </span>
+                                        <span
+                                            className="text-[11px] uppercase tracking-[0.12em] font-medium"
+                                            style={{ color: tokens.onSurface }}
+                                        >
+                                            {formatCurrency(subtotal)}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex justify-between items-baseline">
+                                        <span
+                                            className="text-[10px] uppercase tracking-[0.18em]"
+                                            style={{ color: tokens.secondary }}
+                                        >
+                                            Shipping
+                                        </span>
+                                        <span
+                                            className="text-[10px] uppercase tracking-[0.1em]"
+                                            style={{ color: shippingFree ? '#5a7a5a' : tokens.muted }}
+                                        >
+                                            {shippingFree ? 'Complimentary' : `Complimentary over INR 15,000`}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex justify-between items-baseline">
+                                        <span
+                                            className="text-[10px] uppercase tracking-[0.18em]"
+                                            style={{ color: tokens.secondary }}
+                                        >
+                                            Duties & Taxes
+                                        </span>
+                                        <span
+                                            className="text-[10px] uppercase tracking-[0.1em]"
+                                            style={{ color: tokens.muted }}
+                                        >
+                                            Included
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* Total divider */}
+                                <div className="mb-6" style={{ height: 1, backgroundColor: tokens.surfaceHighest }} />
+
+                                {/* Grand Total */}
+                                <div className="flex justify-between items-baseline mb-8">
+                                    <span
+                                        className="text-[10px] uppercase tracking-[0.22em] font-medium"
+                                        style={{ color: tokens.onSurface }}
+                                    >
+                                        Total
+                                    </span>
+                                    <span
+                                        className="text-base uppercase tracking-[0.18em] font-medium"
+                                        style={{ color: tokens.onSurface }}
+                                    >
+                                        {formatCurrency(subtotal)}
+                                    </span>
+                                </div>
+
+                                {/* Primary CTA */}
+                                <button
+                                    id="proceed-checkout"
+                                    className="w-full py-4 mb-3 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300"
+                                    style={{
+                                        backgroundColor: tokens.onSurface,
+                                        color: tokens.surface,
+                                    }}
+                                    onMouseEnter={e => {
+                                        e.currentTarget.style.backgroundColor = tokens.primary
+                                        e.currentTarget.style.color = tokens.onSurface
+                                    }}
+                                    onMouseLeave={e => {
+                                        e.currentTarget.style.backgroundColor = tokens.onSurface
+                                        e.currentTarget.style.color = tokens.surface
+                                    }}
+                                >
+                                    Proceed to Checkout
+                                </button>
+
+                                {/* Secondary ghost CTA */}
+                                <button
+                                    id="continue-shopping"
+                                    className="w-full py-4 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300"
+                                    style={{
+                                        backgroundColor: 'transparent',
+                                        border: `1px solid ${tokens.outlineVariant}`,
+                                        color: tokens.onSurface,
+                                    }}
+                                    onMouseEnter={e => {
+                                        e.currentTarget.style.borderColor = tokens.primary
+                                    }}
+                                    onMouseLeave={e => {
+                                        e.currentTarget.style.borderColor = tokens.outlineVariant
+                                    }}
+                                    onClick={() => navigate('/')}
+                                >
+                                    Continue Shopping
+                                </button>
+
+                                {/* Policy footnote */}
+                                <p
+                                    className="mt-6 text-center text-[9px] uppercase tracking-[0.14em] leading-relaxed"
+                                    style={{ color: tokens.muted }}
+                                >
+                                    Free returns within 14 days · Authenticity guaranteed
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
             </div>
+        </>
+    )
+}
 
-            <RecommendedProducts products={recommendations} onAdd={quickAdd} />
-          </div>
-        )}
-      </main>
-
-      {/* ─── Mobile sticky checkout bar ─── */}
-      {!loading && status !== "error" && hasItems && (
-        <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-ink/12 bg-surface/95 backdrop-blur-md px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="max-w-7xl mx-auto flex items-center gap-4">
-            <div className="min-w-0">
-              <p className="text-lg font-bold text-ink tabular-nums leading-tight" aria-live="polite">{formatINR(totals.total)}</p>
-              <a href="#order-summary" className={`text-xs font-medium text-primary rounded ${ui.focus}`}>View price details</a>
-            </div>
-            <CheckoutButton onClick={checkout} loading={checkingOut} disabled={totals.itemCount === 0} className="flex-1 text-sm" />
-          </div>
-        </div>
-      )}
-
-      {modal && (
-        <VariantModal
-          key={`${modal.mode}:${modal.line?._id || modal.product._id}`}
-          product={modal.line?.product || modal.product}
-          current={modal.line?.variant}
-          mode={modal.mode}
-          onClose={() => setModal(null)}
-          onConfirm={confirmModal}
-        />
-      )}
-
-      <ConfirmDialog
-        open={Boolean(confirm)}
-        title={confirm?.type === "all" ? "Remove all items?" : "Remove the last item?"}
-        description={confirm?.type === "all"
-          ? "Every item will be removed from your cart. Saved for later items stay where they are."
-          : "Your cart will be empty after this. You can always add it again later."}
-        confirmLabel={confirm?.type === "all" ? "Remove all" : "Remove"}
-        onConfirm={runConfirm}
-        onCancel={() => setConfirm(null)}
-      />
-    </div>
-  );
-};
-
-export default CartPage;
+export default Cart

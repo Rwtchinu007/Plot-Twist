@@ -1,46 +1,47 @@
-import { apiClient } from "../../../App/api.client";
+import axios from "axios";
 
-export async function createProduct(formData, onUploadProgress){
-    const response = await apiClient.post("/products", formData, { onUploadProgress });
-    return response.data;
+const productApiInstance = axios.create({
+    baseURL: "/api/products",
+    withCredentials: true,
+})
+
+export async function createProduct(formData) {
+    const response = await productApiInstance.post("/", formData)
+
+    return response.data
 }
 
-export async function updateProduct(productId, formData, onUploadProgress){
-    const response = await apiClient.put(`/products/${productId}`, formData, { onUploadProgress });
-    return response.data;
+export async function getSellerProduct() {
+    const response = await productApiInstance.get("/seller")
+    return response.data
 }
 
-export async function deleteProduct(productId){
-    const response = await apiClient.delete(`/products/${productId}`);
-    return response.data;
+export async function getAllProducts() {
+    const response = await productApiInstance.get("/")
+    return response.data
 }
 
-export async function getSellerProduct(){
-    const response = await apiClient.get("/products/seller/me");
-    return response.data;
+export async function getProductById(productId) {
+    const response = await productApiInstance.get(`/detail/${productId}`)
+    return response.data
 }
 
-export async function getAllProducts(){
-    const response = await apiClient.get("/products");
-    return response.data;
-}
+export async function addProductVariant(productId, newProductVariant) {
 
-export async function getProductById(productId){
-    const response = await apiClient.get(`/products/${productId}`);
-    return response.data;
-}
+    console.log(newProductVariant)
 
-export async function createVariant(productId, formData, onUploadProgress){
-    const response = await apiClient.post(`/products/${productId}/variants`, formData, { onUploadProgress });
-    return response.data;
-}
+    const formData = new FormData()
 
-export async function updateVariant(productId, variantId, formData, onUploadProgress){
-    const response = await apiClient.put(`/products/${productId}/variants/${variantId}`, formData, { onUploadProgress });
-    return response.data;
-}
+    newProductVariant.images.forEach((image) => {
+        formData.append(`images`, image.file)
+    })
 
-export async function deleteVariant(productId, variantId){
-    const response = await apiClient.delete(`/products/${productId}/variants/${variantId}`);
-    return response.data;
+    formData.append("stock", newProductVariant.stock)
+    formData.append("priceAmount", newProductVariant.price)
+    formData.append("attributes", JSON.stringify(newProductVariant.attributes))
+
+    const response = await productApiInstance.post(`/${productId}/variants`, formData)
+
+    return response.data
+
 }
