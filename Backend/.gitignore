@@ -60,3 +60,6 @@ venv/
 *.sqlite
 *.db
 uploads/
+
+# Kaggle Myntra dataset CSVs (download per scripts/importMyntra.js)
+data/myntra/

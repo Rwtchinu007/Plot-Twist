@@ -9,7 +9,6 @@ import {
 import { useProduct } from "../hook/useProduct";
 import { getErrorMessage } from "../../../App/api.client";
 import { PATHS } from "../../../App/paths";
-import { STYLES } from "./CreateProduct";
 import { SellerShell, Toast, Icon, I } from "./Dashboard";
 import VariantsInventory from "../components/VariantsInventory";
 import { cleanDecimal, selectOnFocus } from "../utils/numeric";
@@ -24,13 +23,13 @@ const symbolOf = (currency = "INR") =>
     .find((p) => p.type === "currency")?.value || "₹";
 
 const inputCls =
-  "w-full h-12 px-4 rounded-lg border border-black/10 bg-white text-base sm:text-sm outline-none transition-[border-color,box-shadow] duration-200 hover:border-black/20 focus:border-[#104292] focus:ring-4 focus:ring-[#104292]/10";
+  "w-full h-12 px-4 rounded-lg border border-ink/10 bg-surface text-base sm:text-sm outline-none transition-[border-color,box-shadow] duration-200 hover:border-ink/20 focus:border-primary focus:ring-4 focus:ring-primary/10";
 const labelCls =
-  "block mb-2 text-[11px] font-semibold uppercase tracking-widest text-[#131610]/70";
+  "block mb-2 text-[11px] font-semibold uppercase tracking-widest text-ink/70";
 const btnPrimary =
-  "btn-press h-12 px-6 inline-flex items-center justify-center gap-2 rounded-lg bg-[#131610] text-white text-[12px] font-semibold uppercase tracking-widest hover:bg-black disabled:opacity-40";
+  "btn-press h-12 px-6 inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-cream text-sm font-semibold hover:bg-primary-hover disabled:opacity-40";
 const btnSecondary =
-  "btn-press h-12 px-6 inline-flex items-center justify-center rounded-lg border border-black/15 bg-white text-[12px] font-semibold uppercase tracking-widest hover:border-black/30 disabled:opacity-40";
+  "btn-press h-12 px-6 inline-flex items-center justify-center rounded-lg border border-ink/15 bg-surface text-sm font-semibold hover:border-ink/30 disabled:opacity-40";
 
 const draftFrom = (p) => ({
   title: p?.title || "",
@@ -233,15 +232,14 @@ const SellerProductDetails = () => {
   if (status === "error") {
     return (
       <SellerShell active="products">
-        <style>{STYLES}</style>
         <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4">
-          <h1 className="font-manrope font-bold text-2xl tracking-tight">
+          <h1 className="font-sans font-bold text-2xl tracking-tight">
             Product unavailable
           </h1>
-          <p className="mt-2 max-w-sm text-sm text-[#131610]/55">{error}</p>
+          <p className="mt-2 max-w-sm text-sm text-ink/55">{error}</p>
           <Link
             to={PATHS.sellerDashboard}
-            className="btn-press mt-8 h-12 px-8 inline-flex items-center rounded-lg bg-[#131610] text-white text-[12px] font-semibold uppercase tracking-widest"
+            className="btn-press mt-8 h-12 px-8 inline-flex items-center rounded-lg bg-primary text-cream text-sm font-semibold"
           >
             Back to products
           </Link>
@@ -256,12 +254,11 @@ const SellerProductDetails = () => {
 
   return (
     <SellerShell active="products">
-      <style>{STYLES}</style>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-6 lg:pt-10 pb-24">
         {/* Header */}
         <Link
           to={PATHS.sellerDashboard}
-          className="inline-flex items-center h-11 text-[13px] font-medium text-[#131610]/55 hover:text-[#104292] transition-colors"
+          className="inline-flex items-center h-11 text-[13px] font-medium text-ink/55 hover:text-primary transition-colors"
         >
           ← Products
         </Link>
@@ -269,16 +266,16 @@ const SellerProductDetails = () => {
           {status === "loading" ? (
             <div className="h-10 w-64 max-w-full rounded skeleton-block" />
           ) : (
-            <h1 className="font-cormorant font-light text-4xl sm:text-5xl leading-[1.05] tracking-tight break-words min-w-0">
+            <h1 className="font-display font-semibold text-4xl sm:text-5xl leading-[1.05] tracking-tight break-words min-w-0">
               {product.title}
             </h1>
           )}
           {status === "ready" && (
             <span
-              className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[10px] font-semibold uppercase tracking-widest ${dirty ? "bg-[#C288A2]/15 text-[#9A5C78]" : "bg-black/5 text-[#131610]/50"}`}
+              className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[10px] font-semibold uppercase tracking-widest ${dirty ? "bg-accent-soft text-accent-ink" : "bg-ink/5 text-ink/50"}`}
             >
               <span
-                className={`w-1.5 h-1.5 rounded-full ${dirty ? "bg-[#C288A2]" : "bg-[#131610]/40"}`}
+                className={`w-1.5 h-1.5 rounded-full ${dirty ? "bg-primary" : "bg-ink/40"}`}
               />{" "}
               {dirty ? "Unsaved changes" : "Saved"}
             </span>
@@ -287,7 +284,7 @@ const SellerProductDetails = () => {
 
         {/* Overview */}
         {status === "loading" ? (
-          <div className="mt-8 bg-white rounded-xl border border-black/10 p-5 sm:p-7 grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="mt-8 bg-surface rounded-xl border border-ink/10 p-5 sm:p-7 grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="aspect-[4/5] rounded-lg skeleton-block" />
             <div className="space-y-4">
               <div className="h-12 rounded-lg skeleton-block" />
@@ -298,7 +295,7 @@ const SellerProductDetails = () => {
         ) : (
           <section
             aria-label="Overview"
-            className="animate-rise mt-8 bg-white rounded-xl border border-black/10 shadow-[0_1px_2px_rgba(19,22,16,0.04)] p-5 sm:p-7"
+            className="animate-rise mt-8 bg-surface rounded-xl border border-ink/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)] p-5 sm:p-7"
           >
             <div className="grid grid-cols-1 md:grid-cols-[300px_minmax(0,1fr)] gap-8 lg:gap-10">
               {/* Gallery */}
@@ -306,10 +303,10 @@ const SellerProductDetails = () => {
                 {editingImages ? (
                   <div>
                     <div className="flex items-baseline justify-between mb-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-widest text-[#131610]/70">
+                      <span className="text-[11px] font-semibold uppercase tracking-widest text-ink/70">
                         Images
                       </span>
-                      <span className="text-[11px] tabular-nums text-[#131610]/40">
+                      <span className="text-[11px] tabular-nums text-ink/40">
                         {images.length} / {MAX_IMAGES}
                       </span>
                     </div>
@@ -317,7 +314,7 @@ const SellerProductDetails = () => {
                       {images.map((im, i) => (
                         <div
                           key={im.id}
-                          className="animate-pop-in relative aspect-[4/5] rounded-lg overflow-hidden bg-[#D4CFC8]/40"
+                          className="animate-pop-in relative aspect-[4/5] rounded-lg overflow-hidden bg-line-strong/40"
                         >
                           <img
                             src={im.url}
@@ -325,7 +322,7 @@ const SellerProductDetails = () => {
                             className="w-full h-full object-cover"
                           />
                           {i === 0 && (
-                            <span className="absolute bottom-1 left-1 h-5 px-1.5 rounded-full bg-white/90 text-[9px] font-semibold uppercase tracking-widest grid place-items-center">
+                            <span className="absolute bottom-1 left-1 h-5 px-1.5 rounded-full bg-surface/90 text-[9px] font-semibold uppercase tracking-widest grid place-items-center">
                               Cover
                             </span>
                           )}
@@ -333,7 +330,7 @@ const SellerProductDetails = () => {
                             type="button"
                             onClick={() => removeImage(im.id)}
                             aria-label="Remove image"
-                            className="btn-press absolute top-1 right-1 w-8 h-8 rounded-full bg-white/90 grid place-items-center shadow-sm after:absolute after:-inset-1.5"
+                            className="btn-press absolute top-1 right-1 w-8 h-8 rounded-full bg-surface/90 grid place-items-center shadow-sm after:absolute after:-inset-1.5"
                           >
                             <Icon d={I.close} className="w-3.5 h-3.5" />
                           </button>
@@ -343,7 +340,7 @@ const SellerProductDetails = () => {
                         <button
                           type="button"
                           onClick={() => fileRef.current?.click()}
-                          className="aspect-[4/5] rounded-lg border-2 border-dashed border-[#D4CFC8] hover:border-[#C288A2] grid place-items-center text-[#131610]/45 hover:text-[#131610] transition-colors"
+                          className="aspect-[4/5] rounded-lg border-2 border-dashed border-line-strong hover:border-primary grid place-items-center text-ink/45 hover:text-ink transition-colors"
                         >
                           <span className="flex flex-col items-center gap-1 text-[10px] font-semibold uppercase tracking-widest">
                             <Icon d={I.plus} className="w-5 h-5" /> Add
@@ -367,21 +364,21 @@ const SellerProductDetails = () => {
                         {imageError || imagesError}
                       </p>
                     )}
-                    <p className="mt-2 text-xs text-[#131610]/45">
+                    <p className="mt-2 text-xs text-ink/45">
                       JPG, PNG or WEBP · up to 5MB each. The first image is the
                       cover.
                     </p>
                     <button
                       type="button"
                       onClick={() => setEditingImages(false)}
-                      className="mt-2 h-11 text-[12px] font-semibold uppercase tracking-widest text-[#131610]/60 hover:text-[#104292]"
+                      className="mt-2 h-11 text-sm font-semibold text-ink/60 hover:text-primary"
                     >
                       Done
                     </button>
                   </div>
                 ) : (
                   <div>
-                    <div className="aspect-[4/5] max-w-[300px] rounded-lg overflow-hidden bg-[#D4CFC8]/40">
+                    <div className="aspect-[4/5] max-w-[300px] rounded-lg overflow-hidden bg-line-strong/40">
                       {shown && (
                         <img
                           key={shown.url}
@@ -400,7 +397,7 @@ const SellerProductDetails = () => {
                               type="button"
                               onClick={() => setActiveImage(i)}
                               aria-label={`Show image ${i + 1}`}
-                              className={`btn-press shrink-0 w-12 h-14 rounded-md overflow-hidden border-2 ${i === activeImage ? "border-[#131610]" : "border-transparent opacity-70 hover:opacity-100"}`}
+                              className={`btn-press shrink-0 w-12 h-14 rounded-md overflow-hidden border-2 ${i === activeImage ? "border-ink" : "border-transparent opacity-70 hover:opacity-100"}`}
                             >
                               <img
                                 src={im.url}
@@ -413,7 +410,7 @@ const SellerProductDetails = () => {
                       <button
                         type="button"
                         onClick={() => setEditingImages(true)}
-                        className="ml-auto shrink-0 h-11 px-1 inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-widest text-[#131610]/65 hover:text-[#104292]"
+                        className="ml-auto shrink-0 h-11 px-1 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/65 hover:text-primary"
                       >
                         <Icon d={I.edit} className="w-4 h-4" /> Edit images
                       </button>
@@ -424,8 +421,8 @@ const SellerProductDetails = () => {
 
               {/* Fields */}
               <div className="min-w-0 flex flex-col gap-6">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#131610]/50 inline-flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#131610]" />{" "}
+                <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-ink/50 inline-flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-ink" />{" "}
                   Overview
                 </p>
                 <div>
@@ -463,7 +460,7 @@ const SellerProductDetails = () => {
                     Base price
                   </label>
                   <div className="relative sm:max-w-[220px]">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[#131610]/50 pointer-events-none">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-ink/50 pointer-events-none">
                       {symbol}
                     </span>
                     <input
@@ -481,19 +478,19 @@ const SellerProductDetails = () => {
                       {priceError}
                     </p>
                   ) : (
-                    <p className="mt-1.5 text-xs text-[#131610]/45">
+                    <p className="mt-1.5 text-xs text-ink/45">
                       Variants without their own price use this.
                     </p>
                   )}
                 </div>
 
                 {overviewDirty && (
-                  <div className="animate-rise sticky bottom-0 z-10 -mx-5 sm:mx-0 px-5 sm:px-0 py-4 sm:py-0 bg-white/95 backdrop-blur border-t border-black/10 sm:border-0 sm:static flex flex-col-reverse sm:flex-row sm:items-center gap-3">
+                  <div className="animate-rise sticky bottom-0 z-10 -mx-5 sm:mx-0 px-5 sm:px-0 py-4 sm:py-0 bg-surface/95 backdrop-blur border-t border-ink/10 sm:border-0 sm:static flex flex-col-reverse sm:flex-row sm:items-center gap-3">
                     <button
                       type="button"
                       onClick={cancelEdits}
                       disabled={saving}
-                      className="h-11 px-2 text-[12px] font-semibold uppercase tracking-widest text-[#131610]/55 hover:text-[#104292] disabled:opacity-40"
+                      className="h-11 px-2 text-sm font-semibold text-ink/55 hover:text-primary disabled:opacity-40"
                     >
                       Cancel
                     </button>
@@ -513,7 +510,7 @@ const SellerProductDetails = () => {
                     >
                       {saving ? (
                         <>
-                          <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />{" "}
+                          <span className="w-4 h-4 rounded-full border-2 border-cream/30 border-t-white animate-spin" />{" "}
                           Saving…
                         </>
                       ) : (
@@ -539,19 +536,19 @@ const SellerProductDetails = () => {
         {status === "ready" && (
           <section
             aria-label="Danger zone"
-            className="mt-16 pt-8 border-t border-[#D4CFC8]"
+            className="mt-16 pt-8 border-t border-line-strong"
           >
-            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#131610]/40">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-ink/40">
               Danger zone
             </p>
             <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <p className="text-sm text-[#131610]/55">
+              <p className="text-sm text-ink/55">
                 Remove this product, its variants and stock from the storefront.
               </p>
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="self-start sm:self-auto h-11 text-[12px] font-semibold uppercase tracking-widest text-[#131610]/50 hover:text-[#B4534B] transition-colors"
+                className="self-start sm:self-auto h-11 text-sm font-semibold text-ink/50 hover:text-[#B4534B] transition-colors"
               >
                 Delete product
               </button>
@@ -564,21 +561,21 @@ const SellerProductDetails = () => {
         <div className="fixed inset-0 z-[60] grid place-items-center p-4">
           <div
             onClick={() => !deleting && setConfirmDelete(false)}
-            className="absolute inset-0 bg-[#131610]/40"
+            className="absolute inset-0 bg-ink/40"
           />
           <div
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="del-product-title"
-            className="animate-pop-in relative w-full max-w-sm bg-white rounded-xl border border-black/10 shadow-xl p-6"
+            className="animate-pop-in relative w-full max-w-sm bg-surface rounded-xl border border-ink/10 shadow-xl p-6"
           >
             <h3
               id="del-product-title"
-              className="font-manrope font-bold text-lg tracking-tight"
+              className="font-sans font-bold text-lg tracking-tight"
             >
               Delete “{product.title}”?
             </h3>
-            <p className="mt-2 text-sm text-[#131610]/55">
+            <p className="mt-2 text-sm text-ink/55">
               It will be removed from your products and the storefront, along
               with {product.variants?.length || 0}{" "}
               {product.variants?.length === 1 ? "variant" : "variants"}. This
@@ -602,7 +599,7 @@ const SellerProductDetails = () => {
               >
                 {deleting ? (
                   <>
-                    <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />{" "}
+                    <span className="w-4 h-4 rounded-full border-2 border-cream/30 border-t-white animate-spin" />{" "}
                     Deleting…
                   </>
                 ) : (
@@ -616,7 +613,7 @@ const SellerProductDetails = () => {
 
       <Toast message={toast} />
       <style>{`
-        .skeleton-block { background: linear-gradient(90deg, #EEECE9 25%, #F6F5F3 50%, #EEECE9 75%); background-size: 200% 100%; animation: shimmer 1.6s ease-in-out infinite; }
+        .skeleton-block { background: linear-gradient(90deg, #E7E7E4 25%, #FFFFFF 50%, #E7E7E4 75%); background-size: 200% 100%; animation: shimmer 1.6s ease-in-out infinite; }
         @keyframes fade-img { from { opacity: 0; } to { opacity: 1; } }
         .animate-fade-img { animation: fade-img .25s ease-out; }
         @media (prefers-reduced-motion: reduce) { .skeleton-block { animation: none; } }

@@ -10,6 +10,7 @@ import ProductDetails from "../features/products/pages/ProductDetails";
 import SellerProductDetails from "../features/products/pages/SellerProductDetails";
 import RootLayout from "./RootLayout";
 import NotFound from "./NotFound";
+import CartPage from "../features/cart/pages/CartPage";
 
 export const routes = createBrowserRouter([
   {
@@ -81,6 +82,10 @@ export const routes = createBrowserRouter([
             <Login />
           </GuestOnly>
         ),
+      },
+      {
+        path: "/cart",
+        element: <CartPage />,
       },
       {
         path: "/product/:productId",

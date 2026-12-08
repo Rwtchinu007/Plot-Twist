@@ -1,14 +1,20 @@
 import { useSelector } from "react-redux";
+import { selectCartCount } from "../../cart/state/cart.slice";
+import { useCart } from "../../cart/hook/useCart";
+import { toast } from "../../../App/toast";
 import { useProduct } from "../hook/useProduct";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "../../auth/hook/useAuth";
 import { getErrorMessage } from "../../../App/api.client";
 import { PATHS } from "../../../App/paths";
 import { listingOptions, swatchColor, hasPriceRange } from "../utils/variants";
 
-const CATEGORIES = ["All", "T-shirts", "Hoodies", "Pants", "Jackets"];
+// Filter chips are built from the categories that actually have products, in this order
+const CATEGORY_ORDER = ["T-Shirts", "Shirts", "Tops", "Dresses", "Jeans & Trousers", "Jackets & Sweatshirts", "Ethnic Wear", "Hoodies", "Jackets", "Pants", "Footwear", "Other"];
+const GENDERS = ["Men", "Women"];
 const SORTS = [
+  { value: "featured", label: "Featured" },
   { value: "newest", label: "Newest" },
   { value: "asc", label: "Price low → high" },
   { value: "desc", label: "Price high → low" },
@@ -22,10 +28,15 @@ const formatPrice = (price) =>
 const getCategory = (p) => {
   if (p.category) return p.category;
   const t = `${p.title} ${p.description}`.toLowerCase();
+  const title = p.title.toLowerCase();
+  if (/shoe|sneaker|heel|slipper|boot|sandal|loafer/.test(title)) return "Footwear";
+  if (/dress|gown|frock/.test(title)) return "Dresses";
   if (/hood/.test(t)) return "Hoodies";
   if (/jacket|bomber|coat/.test(t)) return "Jackets";
   if (/pant|trouser|jean|cargo/.test(t)) return "Pants";
-  if (/tee|t-shirt|tshirt|shirt/.test(t)) return "T-shirts";
+  if (/\btee\b|t-shirt|tshirt|polo/.test(title)) return "T-Shirts";
+  if (/shirt/.test(title)) return "Shirts";
+  if (/top|blouse|crop|cami|tank/.test(title)) return "Tops";
   return "Other";
 };
 
@@ -63,15 +74,21 @@ const useInView = () => {
 };
 
 /* ─── Navbar ─────────────────────────────────────────────────────────── */
-const NAV_LINKS = ["New In", "Men", "Women", "Collections"];
+const NAV_LINKS = [
+  { label: "New In", to: "/" },
+  { label: "Men", to: "/?gender=Men" },
+  { label: "Women", to: "/?gender=Women" },
+];
 
-export const Navbar = ({ user, cartCount, wishCount, search, setSearch }) => {
+export const Navbar = ({ user, wishCount, search, setSearch }) => {
+  const cartCount = useSelector(selectCartCount);
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { handleLogout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const logout = async () => {
     setMenuOpen(false);
     await handleLogout();
@@ -95,36 +112,40 @@ export const Navbar = ({ user, cartCount, wishCount, search, setSearch }) => {
     return () => { document.body.style.overflow = ""; };
   }, [drawer]);
 
-  const iconBtn = "relative grid place-items-center w-11 h-11 rounded-full text-[#131610] hover:text-[#104292] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#104292]";
+  const iconBtn = "relative grid place-items-center w-11 h-11 rounded-full text-ink hover:text-primary transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
   return (
     <>
-      <header className={`sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-black/10 transition-shadow duration-300 ${scrolled ? "shadow-[0_4px_20px_-12px_rgba(19,22,16,0.25)]" : ""}`}>
+      <header className={`sticky top-0 z-40 bg-surface/80 backdrop-blur-md border-b border-ink/10 transition-shadow duration-300 ${scrolled ? "shadow-[0_4px_20px_-12px_rgba(0,0,0,0.25)]" : ""}`}>
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-1">
             <button className={`${iconBtn} md:hidden -ml-2`} onClick={() => setDrawer(true)} aria-label="Open menu">
               <MenuIcon />
             </button>
-            <Link to="/" className="font-manrope font-extrabold text-lg sm:text-xl tracking-[0.35em] text-[#131610]">SNITCH</Link>
+            <Link to="/" className="font-display font-extrabold text-2xl sm:text-[26px] tracking-tight text-ink">SNITCH</Link>
           </div>
 
           <ul className="hidden md:flex items-center gap-8">
-            {NAV_LINKS.map((l) => (
-              <li key={l}>
-                <a href="#collection" className="link-underline text-[13px] font-medium tracking-wide text-[#131610]/80 hover:text-[#131610] transition-colors">{l}</a>
-              </li>
-            ))}
+            {NAV_LINKS.map((l) => {
+              const active = l.to === `${location.pathname}${location.search}`;
+              return (
+                <li key={l.label}>
+                  <Link to={l.to} aria-current={active ? "page" : undefined}
+                    className={`link-underline text-[13px] font-medium tracking-wide transition-colors ${active ? "text-ink" : "text-ink/65 hover:text-ink"}`}>{l.label}</Link>
+                </li>
+              );
+            })}
           </ul>
 
           <div className="flex items-center">
-            <div className={`hidden sm:flex items-center overflow-hidden transition-all duration-300 ease-out ${searchOpen ? "w-48 lg:w-56 border border-black/10 rounded-lg bg-white mr-1" : "w-0"}`}>
+            <div className={`hidden sm:flex items-center overflow-hidden transition-all duration-300 ease-out ${searchOpen ? "w-48 lg:w-56 border border-ink/10 rounded-lg bg-surface mr-1" : "w-0"}`}>
               <input
                 ref={inputRef}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onBlur={() => !search && setSearchOpen(false)}
                 placeholder="Search pieces…"
-                className="w-full h-9 px-3 text-sm bg-transparent outline-none placeholder:text-[#131610]/40"
+                className="w-full h-9 px-3 text-sm bg-transparent outline-none placeholder:text-ink/40"
               />
             </div>
             <button className={iconBtn} onClick={() => setSearchOpen((s) => !s)} aria-label="Search">
@@ -132,36 +153,36 @@ export const Navbar = ({ user, cartCount, wishCount, search, setSearch }) => {
             </button>
             <button className={`${iconBtn} hidden sm:grid`} aria-label="Wishlist">
               <HeartIcon />
-              {wishCount > 0 && <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#C288A2]" />}
+              {wishCount > 0 && <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" />}
             </button>
-            <button className={iconBtn} aria-label={`Cart, ${cartCount} items`}>
+            <Link to={PATHS.cart} className={iconBtn} aria-label={`Cart, ${cartCount} items`}>
               <BagIcon />
               {cartCount > 0 && (
-                <span key={cartCount} className="animate-pop absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C288A2] text-white text-[10px] font-semibold grid place-items-center tabular-nums">
+                <span key={cartCount} className="animate-pop absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-ink text-[10px] font-semibold grid place-items-center tabular-nums">
                   {cartCount}
                 </span>
               )}
-            </button>
+            </Link>
             {user ? (
               <div className="relative ml-1">
                 <button onClick={() => setMenuOpen((o) => !o)} onBlur={() => setTimeout(() => setMenuOpen(false), 150)}
                   aria-label="Account menu" aria-expanded={menuOpen} className="w-11 h-11 grid place-items-center">
-                  <span className="w-9 h-9 rounded-full bg-[#131610] text-white grid place-items-center text-sm font-semibold uppercase">
+                  <span className="w-9 h-9 rounded-full bg-primary text-cream grid place-items-center text-sm font-semibold uppercase">
                     {(user.fullname || user.name || user.email || "U").charAt(0)}
                   </span>
                 </button>
                 {menuOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-48 py-2 rounded-lg bg-white border border-black/10 shadow-[0_8px_24px_-12px_rgba(19,22,16,0.25)]">
-                    <p className="px-4 pb-2 mb-1 border-b border-black/10 text-xs text-[#131610]/55 truncate">{user.email}</p>
+                  <div className="absolute right-0 top-full mt-2 w-48 py-2 rounded-lg bg-surface border border-ink/10 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.25)]">
+                    <p className="px-4 pb-2 mb-1 border-b border-ink/10 text-xs text-ink/55 truncate">{user.email}</p>
                     {user.role === "seller" && (
-                      <Link to={PATHS.sellerDashboard} onMouseDown={(e) => e.preventDefault()} onClick={() => setMenuOpen(false)} className="flex items-center h-11 px-4 text-sm hover:bg-[#FAFAFA] hover:text-[#104292]">Seller dashboard</Link>
+                      <Link to={PATHS.sellerDashboard} onMouseDown={(e) => e.preventDefault()} onClick={() => setMenuOpen(false)} className="flex items-center h-11 px-4 text-sm hover:bg-cream hover:text-primary">Seller dashboard</Link>
                     )}
-                    <button onMouseDown={(e) => e.preventDefault()} onClick={logout} className="w-full text-left flex items-center h-11 px-4 text-sm hover:bg-[#FAFAFA] hover:text-[#104292]">Log out</button>
+                    <button onMouseDown={(e) => e.preventDefault()} onClick={logout} className="w-full text-left flex items-center h-11 px-4 text-sm hover:bg-cream hover:text-primary">Log out</button>
                   </div>
                 )}
               </div>
             ) : (
-              <Link to="/login" className="hidden sm:inline-flex ml-3 items-center h-9 text-[12px] font-semibold uppercase tracking-widest text-[#131610] link-underline">
+              <Link to="/login" className="hidden sm:inline-flex ml-3 items-center h-9 text-sm font-semibold text-ink link-underline">
                 Sign in
               </Link>
             )}
@@ -176,7 +197,7 @@ export const Navbar = ({ user, cartCount, wishCount, search, setSearch }) => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search pieces…"
-              className="w-full h-11 px-4 text-sm rounded-lg border border-black/10 bg-white outline-none focus:ring-2 focus:ring-[#104292]"
+              className="w-full h-11 px-4 text-sm rounded-lg border border-ink/10 bg-surface outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
         )}
@@ -184,28 +205,28 @@ export const Navbar = ({ user, cartCount, wishCount, search, setSearch }) => {
 
       {/* Mobile drawer */}
       <div className={`fixed inset-0 z-50 md:hidden ${drawer ? "" : "pointer-events-none"}`}>
-        <div onClick={() => setDrawer(false)} className={`absolute inset-0 bg-[#131610]/40 transition-opacity duration-300 ${drawer ? "opacity-100" : "opacity-0"}`} />
-        <aside className={`absolute left-0 top-0 h-full w-[80%] max-w-xs bg-[#FAFAFA] p-6 flex flex-col transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}>
+        <div onClick={() => setDrawer(false)} className={`absolute inset-0 bg-ink/40 transition-opacity duration-300 ${drawer ? "opacity-100" : "opacity-0"}`} />
+        <aside className={`absolute left-0 top-0 h-full w-[80%] max-w-xs bg-cream p-6 flex flex-col transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="flex items-center justify-between mb-10">
-            <span className="font-manrope font-extrabold text-lg tracking-[0.35em]">SNITCH</span>
+            <span className="font-display font-extrabold text-2xl tracking-tight">SNITCH</span>
             <button className={iconBtn} onClick={() => setDrawer(false)} aria-label="Close menu"><CloseIcon /></button>
           </div>
           <ul className="flex flex-col gap-1">
             {NAV_LINKS.map((l) => (
-              <li key={l}>
-                <a href="#collection" onClick={() => setDrawer(false)} className="flex items-center h-12 font-manrope text-2xl font-bold tracking-tight text-[#131610]">{l}</a>
+              <li key={l.label}>
+                <Link to={l.to} onClick={() => setDrawer(false)} className="flex items-center h-12 font-display text-2xl font-bold tracking-tight text-ink">{l.label}</Link>
               </li>
             ))}
           </ul>
           <div className="mt-auto flex flex-col gap-3">
             {!user && (
-              <Link to="/login" className="btn-press flex items-center justify-center h-12 rounded-lg bg-[#131610] text-white text-sm font-semibold uppercase tracking-widest">Sign in</Link>
+              <Link to="/login" className="btn-press flex items-center justify-center h-12 rounded-lg bg-primary text-cream text-sm font-semibold uppercase tracking-widest">Sign in</Link>
             )}
             {user?.role === "seller" && (
-              <Link to={PATHS.sellerDashboard} onClick={() => setDrawer(false)} className="btn-press flex items-center justify-center h-12 rounded-lg bg-[#131610] text-white text-sm font-semibold uppercase tracking-widest">Seller dashboard</Link>
+              <Link to={PATHS.sellerDashboard} onClick={() => setDrawer(false)} className="btn-press flex items-center justify-center h-12 rounded-lg bg-primary text-cream text-sm font-semibold uppercase tracking-widest">Seller dashboard</Link>
             )}
             {user && (
-              <button onClick={() => { setDrawer(false); logout(); }} className="btn-press flex items-center justify-center h-12 rounded-lg border border-black/15 bg-white text-sm font-semibold uppercase tracking-widest">Log out</button>
+              <button onClick={() => { setDrawer(false); logout(); }} className="btn-press flex items-center justify-center h-12 rounded-lg border border-ink/15 bg-surface text-sm font-semibold uppercase tracking-widest">Log out</button>
             )}
           </div>
         </aside>
@@ -238,9 +259,9 @@ export const ProductCard = ({ product, index, wished, onWish, onAdd }) => {
       onMouseLeave={() => setHovered(false)}
     >
       {/* The whole card opens the product; buttons sit above this link */}
-      <Link to={href} aria-label={product.title} className="absolute inset-0 z-[1] rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#104292] focus-visible:ring-offset-4" />
+      <Link to={href} aria-label={product.title} className="absolute inset-0 z-[1] rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4" />
 
-      <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-[#D4CFC8]">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-line-strong">
         <img
           src={images[0].url || undefined}
           alt={product.title}
@@ -257,9 +278,9 @@ export const ProductCard = ({ product, index, wished, onWish, onAdd }) => {
         )}
 
         {soldOut ? (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 text-[#131610]/60 text-[10px] font-semibold uppercase tracking-widest">Sold out</span>
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface/90 text-ink/60 text-[10px] font-semibold uppercase tracking-widest">Sold out</span>
         ) : isNew && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#C288A2] text-white text-[10px] font-semibold uppercase tracking-widest">New</span>
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-ink text-cream text-[10px] font-semibold uppercase tracking-widest">New</span>
         )}
 
         <button
@@ -268,10 +289,10 @@ export const ProductCard = ({ product, index, wished, onWish, onAdd }) => {
           aria-pressed={wished}
           className="btn-press absolute z-[2] top-2 right-2 w-11 h-11 grid place-items-center"
         >
-          <span className="w-9 h-9 rounded-full bg-white/95 grid place-items-center shadow-sm">
+          <span className="w-9 h-9 rounded-full bg-surface/95 grid place-items-center shadow-sm">
             <HeartIcon
               key={wished ? "on" : "off"}
-              className={`w-[18px] h-[18px] ${wished ? "text-[#C288A2] animate-pop" : "text-[#131610]"}`}
+              className={`w-[18px] h-[18px] ${wished ? "text-primary animate-pop" : "text-ink"}`}
               fill={wished ? "currentColor" : "none"}
             />
           </span>
@@ -281,7 +302,7 @@ export const ProductCard = ({ product, index, wished, onWish, onAdd }) => {
         {!soldOut && (
           <button
             onClick={() => onAdd(product)}
-            className="hidden lg:flex absolute z-[2] inset-x-3 bottom-3 h-11 items-center justify-center rounded-lg bg-[#131610] text-white text-[11px] font-semibold uppercase tracking-widest translate-y-[calc(100%+12px)] group-hover:translate-y-0 focus-visible:translate-y-0 transition-transform duration-300 ease-out active:scale-[0.98]"
+            className="hidden lg:flex absolute z-[2] inset-x-3 bottom-3 h-11 items-center justify-center rounded-lg bg-primary text-cream text-[11px] font-semibold uppercase tracking-widest translate-y-[calc(100%+12px)] group-hover:translate-y-0 focus-visible:translate-y-0 transition-transform duration-300 ease-out active:scale-[0.98]"
           >
             {product.hasVariants ? "Choose options" : "Quick Add"}
           </button>
@@ -289,7 +310,7 @@ export const ProductCard = ({ product, index, wished, onWish, onAdd }) => {
       </div>
 
       <div className="flex flex-col flex-1 pt-4">
-        <h3 className="font-manrope font-semibold text-[13px] sm:text-sm text-[#131610] truncate">
+        <h3 className="font-sans font-semibold text-[13px] sm:text-sm text-ink truncate">
           <span className="title-underline">{product.title}</span>
         </h3>
         {(swatches.length > 0 || count > 1) && (
@@ -297,17 +318,17 @@ export const ProductCard = ({ product, index, wished, onWish, onAdd }) => {
             {swatches.length > 0 ? (
               <>
                 {swatches.map((c) => (
-                  <span key={c.name} title={c.name} className="w-3.5 h-3.5 rounded-full border border-black/15" style={{ background: c.css }} />
+                  <span key={c.name} title={c.name} className="w-3.5 h-3.5 rounded-full border border-ink/15" style={{ background: c.css }} />
                 ))}
-                {colors.length > swatches.length && <span className="text-[11px] text-[#131610]/50">+{colors.length - swatches.length}</span>}
+                {colors.length > swatches.length && <span className="text-[11px] text-ink/50">+{colors.length - swatches.length}</span>}
               </>
             ) : (
-              <span className="text-[11px] text-[#131610]/50">{count} options</span>
+              <span className="text-[11px] text-ink/50">{count} options</span>
             )}
           </div>
         )}
         <div className="mt-2 flex items-center justify-between">
-          <span className={`text-sm font-semibold tabular-nums tracking-wide transition-colors duration-200 ${soldOut ? "text-[#131610]/45" : "text-[#131610] group-hover:text-[#104292]"}`}>
+          <span className={`text-sm font-semibold tabular-nums tracking-wide transition-colors duration-200 ${soldOut ? "text-ink/45" : "text-ink group-hover:text-primary"}`}>
             {price}
           </span>
           {!soldOut && (
@@ -316,7 +337,7 @@ export const ProductCard = ({ product, index, wished, onWish, onAdd }) => {
               aria-label={product.hasVariants ? `Choose options for ${product.title}` : `Add ${product.title} to cart`}
               className="btn-press relative z-[2] lg:hidden w-11 h-11 -mr-2 grid place-items-center"
             >
-              <span className="w-8 h-8 rounded-full border border-black/10 bg-white grid place-items-center"><PlusIcon className="w-4 h-4" /></span>
+              <span className="w-8 h-8 rounded-full border border-ink/10 bg-surface grid place-items-center"><PlusIcon className="w-4 h-4" /></span>
             </button>
           )}
         </div>
@@ -342,25 +363,25 @@ const FOOTER_COLS = [
 ];
 
 export const Footer = () => (
-  <footer className="bg-[#131610] text-white">
+  <footer className="bg-primary text-cream">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div className="grid grid-cols-2 md:grid-cols-5 gap-10">
         <div className="col-span-2">
-          <p className="font-manrope font-extrabold text-2xl tracking-[0.35em]">SNITCH</p>
-          <p className="mt-4 max-w-xs text-sm text-white/55 leading-relaxed">Curated streetwear and luxury minimalist silhouettes for the uninhibited generation.</p>
+          <p className="font-display font-bold text-2xl tracking-[0.35em]">SNITCH</p>
+          <p className="mt-4 max-w-xs text-sm text-cream/55 leading-relaxed">Curated streetwear and luxury minimalist silhouettes for the uninhibited generation.</p>
         </div>
         {FOOTER_COLS.map((c) => (
           <div key={c.title}>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-white/40">{c.title}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-cream/40">{c.title}</p>
             <ul className="mt-4 space-y-3">
               {c.links.map((l) => (
-                <li key={l}><a href="#" className="text-sm text-white/75 hover:text-white transition-colors">{l}</a></li>
+                <li key={l}><a href="#" className="text-sm text-cream/75 hover:text-cream transition-colors">{l}</a></li>
               ))}
             </ul>
           </div>
         ))}
       </div>
-      <div className="mt-16 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-2 justify-between text-xs text-white/40">
+      <div className="mt-16 pt-6 border-t border-cream/10 flex flex-col sm:flex-row gap-2 justify-between text-xs text-cream/40">
         <span>© {new Date().getFullYear()} Snitch. All rights reserved.</span>
         <span>Designed to elevate. Made to last.</span>
       </div>
@@ -378,11 +399,17 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [category, setCategory] = useState("All");
-  const [sort, setSort] = useState("newest");
+  const [params, setParams] = useSearchParams();
+  const gender = GENDERS.includes(params.get("gender")) ? params.get("gender") : "";
+  const setGender = (g) => {
+    setCategory("All");
+    setParams(g ? { gender: g } : {}, { replace: true });
+  };
+  const [sort, setSort] = useState("featured");
   const [search, setSearch] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [wishlist, setWishlist] = useState(() => new Set());
-  const [cartCount, setCartCount] = useState(0);
+  const { addToCart } = useCart();
 
   useEffect(() => {
     handleGetAllProducts()
@@ -390,7 +417,15 @@ const Home = () => {
       .finally(() => setLoading(false));
   }, [handleGetAllProducts]);
 
-  const source = useMemo(() => products || [], [products]);
+  const source = useMemo(
+    () => (products || []).filter((p) => !gender || !p.gender || p.gender === gender || p.gender === "Unisex"),
+    [products, gender]
+  );
+  const categories = useMemo(() => {
+    const present = new Set(source.map(getCategory));
+    const ordered = CATEGORY_ORDER.filter((c) => present.has(c));
+    return ["All", ...ordered, ...[...present].filter((c) => !ordered.includes(c)).sort()];
+  }, [source]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -399,13 +434,25 @@ const Home = () => {
       (!q || `${p.title} ${p.description}`.toLowerCase().includes(q))
     );
     const priceOf = (p) => p.minPrice ?? p.price?.amount ?? 0;
+    if (sort === "featured") {
+      // Round-robin across categories so the grid opens with a mix, not one category
+      const buckets = new Map();
+      list.forEach((p) => {
+        const c = getCategory(p);
+        if (!buckets.has(c)) buckets.set(c, []);
+        buckets.get(c).push(p);
+      });
+      const queues = [...buckets.values()];
+      list = [];
+      for (let i = 0; queues.some((q) => i < q.length); i += 1) queues.forEach((q) => q[i] && list.push(q[i]));
+    }
     if (sort === "asc") list = [...list].sort((a, b) => priceOf(a) - priceOf(b));
     if (sort === "desc") list = [...list].sort((a, b) => priceOf(b) - priceOf(a));
     return list;
   }, [source, category, sort, search]);
 
   // Reset pagination whenever filters change (state-during-render pattern)
-  const filterKey = `${category}|${sort}|${search}`;
+  const filterKey = `${gender}|${category}|${sort}|${search}`;
   const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
   if (filterKey !== prevFilterKey) {
     setPrevFilterKey(filterKey);
@@ -422,45 +469,70 @@ const Home = () => {
   const clearFilters = () => {
     setCategory("All");
     setSearch("");
-    setSort("newest");
+    setSort("featured");
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#131610] font-inter overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-cream text-ink font-sans overflow-x-hidden">
       <style>{HOME_STYLES}</style>
 
-      <Navbar user={user} cartCount={cartCount} wishCount={wishlist.size} search={search} setSearch={setSearch} />
+      <Navbar user={user} wishCount={wishlist.size} search={search} setSearch={setSearch} />
 
       <main id="collection" className="flex-1">
         {/* Hero */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10 text-center">
-          <p className="animate-rise text-[11px] font-semibold uppercase tracking-[0.3em] text-[#131610]/50 inline-flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#131610]" /> The Collection
-          </p>
-          <h1 className="animate-rise [animation-delay:80ms] mt-3 font-cormorant font-light text-3xl md:text-4xl leading-[1.05] tracking-tight">
-            Curated Archive
-          </h1>
-          <p className="animate-rise [animation-delay:160ms] mt-2 mx-auto max-w-md text-sm text-[#131610]/55 truncate">
-            Premium minimalist pieces, designed for effortless elegance and enduring quality.
-          </p>
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-8">
+          <div className="relative overflow-hidden rounded-3xl bg-ink text-cream px-6 py-10 sm:px-12 sm:py-14">
+            {/* Brand shapes: a Blue Regatta wave and a four-point sparkle */}
+            <svg aria-hidden="true" viewBox="0 0 400 300" className="absolute -right-36 -bottom-36 w-[300px] sm:-right-24 sm:-bottom-24 sm:w-[560px] text-accent" fill="currentColor">
+              <path d="M40 300C40 180 120 120 220 110s160-60 180-110v300Z" opacity=".9" />
+              <path d="M120 300c10-80 70-120 150-130s110-40 130-80v210Z" fill="#EEF3E1" />
+            </svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="hidden sm:block absolute right-[30%] top-10 w-12 h-12 text-cream animate-rise [animation-delay:240ms]" fill="currentColor">
+              <path d="M12 0c.9 6.6 4.5 10.2 12 12-7.5 1.8-11.1 5.4-12 12-.9-6.6-4.5-10.2-12-12C7.5 10.2 11.1 6.6 12 0Z" />
+            </svg>
+            <div className="relative max-w-xl">
+              <p className="animate-rise inline-flex items-center gap-2 h-7 px-3 rounded-full bg-accent text-ink text-xs font-semibold">
+                New season · Free delivery over ₹999
+              </p>
+              <h1 className="animate-rise [animation-delay:80ms] mt-5 font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-tight">
+                Wear it loud.<br />Keep it easy.
+              </h1>
+              <p className="animate-rise [animation-delay:160ms] mt-4 max-w-md text-[15px] leading-relaxed text-cream/70">
+                Shirts, dresses and footwear picked for everyday comfort — easy returns within 7 days.
+              </p>
+              <a href="#shop" className="animate-rise [animation-delay:220ms] btn-press mt-7 inline-flex items-center gap-2 h-12 px-6 rounded-full bg-accent text-ink text-sm font-semibold hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ink">
+                Shop the collection <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
         </section>
 
         {/* Toolbar */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between py-4 border-y border-black/10">
-            <p className="text-[12px] font-semibold uppercase tracking-widest text-[#131610]/60 tabular-nums">
-              {loading ? "Loading…" : `${filtered.length} ${filtered.length === 1 ? "Piece" : "Pieces"}`}
-            </p>
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 flex-1 min-w-0">
-                {CATEGORIES.map((c) => {
+        <section id="shop" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-20">
+          <div className="flex flex-col gap-3 py-4 border-y border-ink/10">
+            <div className="flex items-center justify-between md:justify-start gap-4">
+              <div className="inline-flex p-1 rounded-full bg-surface border border-ink/10" role="group" aria-label="Shop for">
+                {["", ...GENDERS].map((g) => (
+                  <button key={g || "all"} type="button" onClick={() => setGender(g)} aria-pressed={gender === g}
+                    className={`h-8 px-4 rounded-full text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${gender === g ? "bg-ink text-cream" : "text-ink/65 hover:text-ink"}`}>
+                    {g || "Everyone"}
+                  </button>
+                ))}
+              </div>
+              <p className="text-sm text-ink/55 tabular-nums whitespace-nowrap">
+                {loading ? "Loading…" : `${filtered.length} ${filtered.length === 1 ? "product" : "products"}`}
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0">
+              <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 flex-1 min-w-0">
+                {categories.map((c) => {
                   const active = c === category;
                   return (
                     <button
                       key={c}
                       onClick={() => setCategory(c)}
                       aria-pressed={active}
-                      className={`btn-press shrink-0 h-10 px-4 rounded-full text-[12px] font-medium uppercase tracking-widest border transition-colors duration-200 ${active ? "bg-[#131610] border-[#131610] text-white" : "bg-white border-black/10 text-[#131610]/70 hover:border-[#104292] hover:text-[#104292]"}`}
+                      className={`btn-press shrink-0 h-10 px-4 rounded-full text-[13px] font-medium border transition-colors duration-200 ${active ? "bg-ink border-ink text-cream" : "bg-surface border-ink/10 text-ink/70 hover:border-primary hover:text-primary"}`}
                     >
                       {c}
                     </button>
@@ -472,11 +544,11 @@ const Home = () => {
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
                   aria-label="Sort products"
-                  className="appearance-none h-10 pl-4 pr-9 rounded-lg border border-black/10 bg-white text-[12px] font-medium uppercase tracking-widest text-[#131610] outline-none focus:ring-2 focus:ring-[#104292] cursor-pointer"
+                  className="w-full sm:w-auto appearance-none h-10 pl-4 pr-9 rounded-xl border border-ink/10 bg-surface text-sm font-medium text-ink outline-none focus:ring-2 focus:ring-primary cursor-pointer"
                 >
                   {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                 </select>
-                <ChevronIcon className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#131610]/60" />
+                <ChevronIcon className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-ink/60" />
               </div>
             </div>
           </div>
@@ -490,16 +562,16 @@ const Home = () => {
             </div>
           ) : loadError ? (
             <div className="flex flex-col items-center text-center py-20">
-              <h2 className="font-manrope font-bold text-2xl tracking-tight">Couldn't load the collection</h2>
-              <p className="mt-2 max-w-sm text-sm text-[#131610]/55">{loadError}</p>
-              <button onClick={() => window.location.reload()} className="btn-press mt-8 h-12 px-8 rounded-lg border border-black/15 bg-white text-[12px] font-semibold uppercase tracking-widest">Try again</button>
+              <h2 className="font-sans font-bold text-2xl tracking-tight">Couldn't load the collection</h2>
+              <p className="mt-2 max-w-sm text-sm text-ink/55">{loadError}</p>
+              <button onClick={() => window.location.reload()} className="btn-press mt-8 h-12 px-8 rounded-lg border border-ink/15 bg-surface text-sm font-semibold">Try again</button>
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center text-center py-20">
-              <SearchIcon className="w-12 h-12 text-[#D4CFC8]" />
-              <h2 className="mt-6 font-manrope font-bold text-2xl tracking-tight">No pieces found</h2>
-              <p className="mt-2 max-w-sm text-sm text-[#131610]/55">Try another category or search term — the archive is always growing.</p>
-              <button onClick={clearFilters} className="btn-press mt-8 h-12 px-8 rounded-lg bg-[#131610] text-white text-[12px] font-semibold uppercase tracking-widest">
+              <SearchIcon className="w-12 h-12 text-line-strong" />
+              <h2 className="mt-6 font-sans font-bold text-2xl tracking-tight">No pieces found</h2>
+              <p className="mt-2 max-w-sm text-sm text-ink/55">Try another category or search term — the archive is always growing.</p>
+              <button onClick={clearFilters} className="btn-press mt-8 h-12 px-8 rounded-lg bg-primary text-cream text-sm font-semibold">
                 Clear filters
               </button>
             </div>
@@ -513,7 +585,12 @@ const Home = () => {
                     index={i}
                     wished={wishlist.has(p._id)}
                     onWish={toggleWish}
-                    onAdd={(prod) => (prod.hasVariants ? navigate(PATHS.product(prod._id)) : setCartCount((c) => c + 1))}
+                    onAdd={async (prod) => {
+                      if (prod.hasVariants) return navigate(PATHS.product(prod._id));
+                      const result = await addToCart({ product: prod, variant: prod.variants?.[0] || null });
+                      if (result.ok) toast.success(`Added “${prod.title}” to cart`, { action: { label: "View cart", onClick: () => navigate(PATHS.cart) } });
+                      else toast.error(result.message);
+                    }}
                   />
                 ))}
               </div>
@@ -521,7 +598,7 @@ const Home = () => {
                 <div className="mt-16 flex justify-center">
                   <button
                     onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                    className="btn-press h-12 px-10 rounded-lg border border-black/15 bg-white text-[12px] font-semibold uppercase tracking-widest text-[#131610] hover:border-[#131610] transition-colors"
+                    className="btn-press h-12 px-10 rounded-lg border border-ink/15 bg-surface text-sm font-semibold text-ink hover:border-primary transition-colors"
                   >
                     View More
                   </button>
@@ -538,10 +615,6 @@ const Home = () => {
 };
 
 export const HOME_STYLES = `
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Manrope:wght@500;600;700;800&display=swap');
-.font-manrope { font-family: 'Manrope', 'Inter', sans-serif; }
-.font-cormorant { font-family: 'Cormorant Garamond', Georgia, serif; }
-.font-inter { font-family: 'Inter', sans-serif; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
@@ -556,13 +629,13 @@ export const HOME_STYLES = `
 
 @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
 .shimmer {
-  background: #D4CFC8 linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,.35) 50%, rgba(255,255,255,0) 100%) no-repeat;
+  background: #E7E7E4 linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,.75) 50%, rgba(255,255,255,0) 100%) no-repeat;
   background-size: 400px 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
 .title-underline, .link-underline {
-  background-image: linear-gradient(#C288A2, #C288A2);
+  background-image: linear-gradient(#373634, #373634);
   background-size: 0 1px; background-position: 0 100%; background-repeat: no-repeat;
   transition: background-size .3s ease-out; padding-bottom: 2px;
 }

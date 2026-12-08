@@ -20,6 +20,32 @@ const productSchema = new mongoose.Schema({
   type: priceSchema,
   required: true
  },
+  // Optional compare-at (MRP) price; the storefront shows a strike-through and % off when it's higher
+  mrp: {
+    type: Number,
+  },
+  // Where an imported product came from (e.g. "dummyjson"), so imports can be re-run or removed
+  source: {
+    type: String,
+  },
+  // Storefront category, e.g. "Footwear"; when missing the storefront infers one from the title
+  category: {
+    type: String,
+    trim: true,
+  },
+  brand: {
+    type: String,
+    trim: true,
+  },
+  // "Men" | "Women" | "Unisex" — powers the storefront's Men / Women navigation
+  gender: {
+    type: String,
+    trim: true,
+  },
+  // The product's id in the source it was imported from (with `source`)
+  sourceId: {
+    type: String,
+  },
   images: [
     {
       url: {

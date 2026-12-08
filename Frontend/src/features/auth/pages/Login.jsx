@@ -20,7 +20,7 @@ const Login = () => {
   const [apiError, setApiError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [isSuccess] = useState(false);
 
   // Generic change handler for controlled inputs
   const handleChange = (e) => {

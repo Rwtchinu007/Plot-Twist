@@ -7,4 +7,5 @@ export const PATHS = {
   sellerProduct: (id) => `/seller/product/${id}`,
   createProduct: "/seller/create-product",
   login: "/login",
+  cart: "/cart",
 };

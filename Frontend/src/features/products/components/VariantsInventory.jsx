@@ -62,28 +62,28 @@ const I = {
   check: <path d="m5 12 5 5 9-10" />,
 };
 
-const btnPrimary = "btn-press inline-flex items-center justify-center gap-2 h-12 px-6 rounded-lg bg-[#131610] text-white text-[12px] font-semibold uppercase tracking-widest hover:bg-black disabled:opacity-40 disabled:cursor-not-allowed";
-const btnSecondary = "btn-press inline-flex items-center justify-center gap-2 h-12 px-6 rounded-lg bg-white border border-black/15 text-[#131610] text-[12px] font-semibold uppercase tracking-widest hover:border-black/30 disabled:opacity-40";
-const iconBtn = "btn-press w-11 h-11 grid place-items-center rounded-lg border border-transparent text-[#131610]/55 hover:text-[#131610] hover:border-black/10 disabled:opacity-40";
-const inputBase = "w-full h-12 px-4 rounded-lg border bg-white text-base sm:text-sm text-[#131610] placeholder:text-[#131610]/35 outline-none transition-[border-color,box-shadow] duration-200 ease-out";
+const btnPrimary = "btn-press inline-flex items-center justify-center gap-2 h-12 px-6 rounded-lg bg-primary text-cream text-sm font-semibold hover:bg-primary-hover disabled:opacity-40 disabled:cursor-not-allowed";
+const btnSecondary = "btn-press inline-flex items-center justify-center gap-2 h-12 px-6 rounded-lg bg-surface border border-ink/15 text-ink text-sm font-semibold hover:border-ink/30 disabled:opacity-40";
+const iconBtn = "btn-press w-11 h-11 grid place-items-center rounded-lg border border-transparent text-ink/55 hover:text-ink hover:border-ink/10 disabled:opacity-40";
+const inputBase = "w-full h-12 px-4 rounded-lg border bg-surface text-base sm:text-sm text-ink placeholder:text-ink/35 outline-none transition-[border-color,box-shadow] duration-200 ease-out";
 const inputState = (err) => err
   ? "border-[#B4534B]/60 focus:border-[#B4534B] focus:ring-4 focus:ring-[#B4534B]/10"
-  : "border-black/10 hover:border-black/20 focus:border-[#104292] focus:ring-4 focus:ring-[#104292]/10";
-const labelCls = "text-[11px] font-semibold uppercase tracking-widest text-[#131610]/70";
+  : "border-ink/10 hover:border-ink/20 focus:border-primary focus:ring-4 focus:ring-primary/10";
+const labelCls = "text-[11px] font-semibold uppercase tracking-widest text-ink/70";
 
-const Spinner = () => <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />;
+const Spinner = () => <span className="w-4 h-4 rounded-full border-2 border-cream/30 border-t-white animate-spin" />;
 
 const Chip = ({ k, v }) => (
-  <span title={`${k}: ${v}`} className="chip-in inline-flex items-center max-w-full h-7 px-2.5 rounded-full border border-black/10 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#131610]/75 whitespace-nowrap">
-    <span className="shrink-0">{k}</span><span className="mx-1.5 text-[#131610]/30 shrink-0">·</span><span className="text-[#131610] truncate">{v}</span>
+  <span title={`${k}: ${v}`} className="chip-in inline-flex items-center max-w-full h-7 px-2.5 rounded-full border border-ink/10 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/75 whitespace-nowrap">
+    <span className="shrink-0">{k}</span><span className="mx-1.5 text-ink/30 shrink-0">·</span><span className="text-ink truncate">{v}</span>
   </span>
 );
 
 const StockStatus = ({ stock }) => {
   const pill = "inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider";
-  if (stock <= 0) return <span className={`${pill} bg-black/5 text-[#131610]/45`}>Out of stock</span>;
-  if (stock <= LOW_STOCK) return <span className={`${pill} bg-[#C288A2]/15 text-[#9A5C78]`}>Low stock</span>;
-  return <span className={`${pill} border border-black/15 text-[#131610]/70`}>In stock</span>;
+  if (stock <= 0) return <span className={`${pill} bg-ink/5 text-ink/45`}>Out of stock</span>;
+  if (stock <= LOW_STOCK) return <span className={`${pill} bg-warn-soft text-warn`}>Low stock</span>;
+  return <span className={`${pill} border border-ink/15 text-ink/70`}>In stock</span>;
 };
 
 /* ─── Variant card ───────────────────────────────────────────────────── */
@@ -118,27 +118,27 @@ const VariantCard = ({ variant, product, index, isNew, busy, onEdit, onDelete, o
   return (
     <article style={{ animationDelay: isNew ? "0ms" : `${index * 40}ms` }}
       className={`${isNew ? "animate-scale-in" : "animate-rise"} variant-row overflow-hidden flex flex-wrap items-center gap-x-4 gap-y-3 px-3 sm:px-4 py-3 ${busy ? "opacity-70" : ""}`}>
-      <div className="relative w-14 h-14 shrink-0 rounded-md overflow-hidden bg-[#D4CFC8]/40 grid place-items-center">
-        {images[0] ? <img src={images[0].url} alt="" loading="lazy" className="w-full h-full object-cover" /> : <Icon d={I.image} className="w-5 h-5 text-[#131610]/30" />}
-        {images.length > 1 && <span className="absolute bottom-0.5 right-0.5 h-4 px-1 rounded-full bg-white/90 text-[9px] font-semibold tabular-nums grid place-items-center">+{images.length - 1}</span>}
+      <div className="relative w-14 h-14 shrink-0 rounded-md overflow-hidden bg-line-strong/40 grid place-items-center">
+        {images[0] ? <img src={images[0].url} alt="" loading="lazy" className="w-full h-full object-cover" /> : <Icon d={I.image} className="w-5 h-5 text-ink/30" />}
+        {images.length > 1 && <span className="absolute bottom-0.5 right-0.5 h-4 px-1 rounded-full bg-surface/90 text-[9px] font-semibold tabular-nums grid place-items-center">+{images.length - 1}</span>}
       </div>
       <div className="flex-1 min-w-[140px]">
         <div className="flex flex-wrap gap-1.5 min-w-0">
-          {attrs.length ? attrs.map(([k, v]) => <Chip key={k} k={k} v={v} />) : <span className="text-xs text-[#131610]/40">No attributes</span>}
+          {attrs.length ? attrs.map(([k, v]) => <Chip key={k} k={k} v={v} />) : <span className="text-xs text-ink/40">No attributes</span>}
         </div>
         <div className="mt-1.5 flex items-center gap-2 flex-wrap">
-          <span className="font-manrope font-bold text-sm tabular-nums">{formatPrice(amount, currency)}</span>
-          {isBase && <span className="text-[10px] font-semibold uppercase tracking-widest text-[#131610]/40">Base price</span>}
+          <span className="font-sans font-bold text-sm tabular-nums">{formatPrice(amount, currency)}</span>
+          {isBase && <span className="text-[10px] font-semibold uppercase tracking-widest text-ink/40">Base price</span>}
           <StockStatus stock={draftNum} />
         </div>
       </div>
       <div className="flex items-center gap-1 shrink-0 ml-auto">
-        <div className="flex items-center rounded-lg border border-black/10">
-          <button type="button" onClick={() => change(String(Math.max(0, draftNum - 1)))} disabled={busy || draftNum <= 0} aria-label="Decrease stock" className="btn-press w-11 h-11 grid place-items-center text-[#131610]/60 hover:text-[#131610] disabled:opacity-30"><Icon d={I.minus} className="w-4 h-4" /></button>
+        <div className="flex items-center rounded-lg border border-ink/10">
+          <button type="button" onClick={() => change(String(Math.max(0, draftNum - 1)))} disabled={busy || draftNum <= 0} aria-label="Decrease stock" className="btn-press w-11 h-11 grid place-items-center text-ink/60 hover:text-ink disabled:opacity-30"><Icon d={I.minus} className="w-4 h-4" /></button>
           <input type="text" inputMode="numeric" pattern="[0-9]*" value={draft} disabled={busy} aria-label="Stock"
             onChange={(e) => change(e.target.value)} onFocus={selectOnFocus} onBlur={() => draft === "" && change("0")}
-            className={`${bump ? "num-bump-a" : "num-bump-b"} w-12 h-11 text-center text-base sm:text-sm font-semibold tabular-nums outline-none bg-transparent focus:ring-2 focus:ring-[#104292]/30 rounded`} />
-          <button type="button" onClick={() => change(String(draftNum + 1))} disabled={busy} aria-label="Increase stock" className="btn-press w-11 h-11 grid place-items-center text-[#131610]/60 hover:text-[#131610] disabled:opacity-30"><Icon d={I.plus} className="w-4 h-4" /></button>
+            className={`${bump ? "num-bump-a" : "num-bump-b"} w-12 h-11 text-center text-base sm:text-sm font-semibold tabular-nums outline-none bg-transparent focus:ring-2 focus:ring-primary/30 rounded`} />
+          <button type="button" onClick={() => change(String(draftNum + 1))} disabled={busy} aria-label="Increase stock" className="btn-press w-11 h-11 grid place-items-center text-ink/60 hover:text-ink disabled:opacity-30"><Icon d={I.plus} className="w-4 h-4" /></button>
         </div>
         <button type="button" onClick={() => onEdit(variant)} disabled={busy} aria-label="Edit variant" className={iconBtn}><Icon d={I.edit} className="w-[18px] h-[18px]" /></button>
         <button type="button" onClick={() => onDelete(variant)} disabled={busy} aria-label="Delete variant" className={`${iconBtn} hover:!text-[#B4534B]`}><Icon d={I.trash} className="w-[18px] h-[18px]" /></button>
@@ -276,20 +276,20 @@ const VariantForm = ({ product, variant, onSaved, onClose, toast, onDirty }) => 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="font-manrope font-bold text-lg tracking-tight">{isEdit ? "Edit Variant" : "Create Variant"}</h3>
+        <h3 className="font-sans font-bold text-lg tracking-tight">{isEdit ? "Edit Variant" : "Create Variant"}</h3>
       </div>
 
       <fieldset disabled={submitting} className="grid grid-cols-1 lg:grid-cols-2 gap-8 min-w-0">
         {/* Attributes */}
         <div className="min-w-0">
           <div className="flex items-baseline justify-between mb-2">
-            <span className={labelCls}>Attributes <span className="text-[#C288A2]">*</span></span>
-            <span className="text-[11px] tabular-nums text-[#131610]/40">{rows.length} / {MAX_ATTRIBUTES}</span>
+            <span className={labelCls}>Attributes <span className="text-primary">*</span></span>
+            <span className="text-[11px] tabular-nums text-ink/40">{rows.length} / {MAX_ATTRIBUTES}</span>
           </div>
           <div className="flex flex-wrap gap-2 mb-4">
             {KEY_SUGGESTIONS.map((k) => (
               <button key={k} type="button" onClick={() => addSuggestion(k)} disabled={usedKeys.has(k.toLowerCase()) || (rows.length >= MAX_ATTRIBUTES && !rows.some((r) => !r.key && !r.value))}
-                className="btn-press h-9 px-3 rounded-full border border-dashed border-black/15 text-[11px] font-semibold uppercase tracking-widest text-[#131610]/60 hover:border-[#C288A2] hover:text-[#131610] disabled:opacity-30 disabled:cursor-not-allowed">
+                className="btn-press h-9 px-3 rounded-full border border-dashed border-ink/15 text-[11px] font-semibold uppercase tracking-widest text-ink/60 hover:border-primary hover:text-ink disabled:opacity-30 disabled:cursor-not-allowed">
                 + {k}
               </button>
             ))}
@@ -309,17 +309,17 @@ const VariantForm = ({ product, variant, onSaved, onClose, toast, onDirty }) => 
             ))}
           </div>
           <button type="button" onClick={() => addRow()} disabled={rows.length >= MAX_ATTRIBUTES}
-            className="btn-press mt-3 h-11 inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-widest text-[#131610]/70 hover:text-[#104292] disabled:opacity-30 disabled:cursor-not-allowed">
+            className="btn-press mt-3 h-11 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/70 hover:text-primary disabled:opacity-30 disabled:cursor-not-allowed">
             <Icon d={I.plus} className="w-4 h-4" /> Add attribute
           </button>
 
           {/* Live preview */}
-          <div className="mt-4 rounded-lg bg-[#FAFAFA] border border-black/5 p-3">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#131610]/40 mb-2">Preview</p>
+          <div className="mt-4 rounded-lg bg-cream border border-ink/5 p-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-ink/40 mb-2">Preview</p>
             {validAttrCount
               ? <div className="flex flex-wrap gap-1.5">{Object.entries(attrObject).map(([k, v]) => <Chip key={k} k={k} v={v} />)}</div>
-              : <p className="text-xs text-[#131610]/40">Add a key and value to see the variant.</p>}
-            <code className="block mt-2 text-[11px] text-[#131610]/50 break-all font-mono">{JSON.stringify(attrObject)}</code>
+              : <p className="text-xs text-ink/40">Add a key and value to see the variant.</p>}
+            <code className="block mt-2 text-[11px] text-ink/50 break-all font-mono">{JSON.stringify(attrObject)}</code>
           </div>
         </div>
 
@@ -327,18 +327,18 @@ const VariantForm = ({ product, variant, onSaved, onClose, toast, onDirty }) => 
         <div className="min-w-0 flex flex-col gap-6">
           <div>
             <div className="flex items-baseline justify-between mb-2">
-              <span className={labelCls}>Images <span className="normal-case tracking-normal font-normal text-[#131610]/40">(optional)</span></span>
-              <span className="text-[11px] tabular-nums text-[#131610]/40">{images.length} / {MAX_IMAGES}</span>
+              <span className={labelCls}>Images <span className="normal-case tracking-normal font-normal text-ink/40">(optional)</span></span>
+              <span className="text-[11px] tabular-nums text-ink/40">{images.length} / {MAX_IMAGES}</span>
             </div>
             <div
               onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
               onDragLeave={() => setDragOver(false)}
               onDrop={(e) => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files); }}
               onClick={() => images.length < MAX_IMAGES && fileRef.current?.click()}
-              className={`rounded-lg border-2 border-dashed px-4 py-6 text-center cursor-pointer transition-colors duration-200 ${dragOver ? "border-[#C288A2] bg-[#C288A2]/8" : "border-[#D4CFC8] hover:border-[#131610]/30"} ${images.length >= MAX_IMAGES ? "opacity-50 cursor-not-allowed" : ""}`}>
-              <Icon d={I.upload} className="w-6 h-6 mx-auto text-[#131610]/40" />
-              <p className="mt-2 text-sm text-[#131610]/70">Drag and drop or <span className="text-[#104292] font-medium underline underline-offset-2">browse</span></p>
-              <p className="mt-1 text-xs text-[#131610]/40">JPG, PNG or WEBP · up to 5MB each</p>
+              className={`rounded-lg border-2 border-dashed px-4 py-6 text-center cursor-pointer transition-colors duration-200 ${dragOver ? "border-primary bg-primary/8" : "border-line-strong hover:border-primary/30"} ${images.length >= MAX_IMAGES ? "opacity-50 cursor-not-allowed" : ""}`}>
+              <Icon d={I.upload} className="w-6 h-6 mx-auto text-ink/40" />
+              <p className="mt-2 text-sm text-ink/70">Drag and drop or <span className="text-primary font-medium underline underline-offset-2">browse</span></p>
+              <p className="mt-1 text-xs text-ink/40">JPG, PNG or WEBP · up to 5MB each</p>
               <input ref={fileRef} type="file" multiple accept={ALLOWED_TYPES.join(",")} className="hidden"
                 onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
             </div>
@@ -346,13 +346,13 @@ const VariantForm = ({ product, variant, onSaved, onClose, toast, onDirty }) => 
             {images.length > 0 && (
               <div className="mt-3 grid grid-cols-4 sm:grid-cols-5 gap-2">
                 {images.map((img) => (
-                  <div key={img.id} className="animate-pop-in relative aspect-[4/5] rounded-lg overflow-hidden bg-[#D4CFC8]/40">
+                  <div key={img.id} className="animate-pop-in relative aspect-[4/5] rounded-lg overflow-hidden bg-line-strong/40">
                     <img src={img.url} alt="" className="w-full h-full object-cover" />
                     <button type="button" onClick={() => removeImage(img.id)} aria-label="Remove image"
-                      className="btn-press absolute top-1 right-1 w-7 h-7 rounded-full bg-white/90 grid place-items-center shadow-sm after:absolute after:-inset-2"><Icon d={I.close} className="w-3.5 h-3.5" /></button>
+                      className="btn-press absolute top-1 right-1 w-7 h-7 rounded-full bg-surface/90 grid place-items-center shadow-sm after:absolute after:-inset-2"><Icon d={I.close} className="w-3.5 h-3.5" /></button>
                     {img.file && progress !== null && (
-                      <div className="absolute inset-x-1.5 bottom-1.5 h-1 rounded-full bg-white/60 overflow-hidden">
-                        <div className="h-full bg-[#131610] transition-[width] duration-200" style={{ width: `${progress}%` }} />
+                      <div className="absolute inset-x-1.5 bottom-1.5 h-1 rounded-full bg-surface/60 overflow-hidden">
+                        <div className="h-full bg-ink transition-[width] duration-200" style={{ width: `${progress}%` }} />
                       </div>
                     )}
                   </div>
@@ -370,23 +370,23 @@ const VariantForm = ({ product, variant, onSaved, onClose, toast, onDirty }) => 
               {stockError && <p role="alert" className="mt-1.5 text-xs text-[#B4534B]">{stockError}</p>}
             </div>
             <div>
-              <label htmlFor="v-price" className={`${labelCls} block mb-2`}>Price <span className="normal-case tracking-normal font-normal text-[#131610]/40">(optional)</span></label>
+              <label htmlFor="v-price" className={`${labelCls} block mb-2`}>Price <span className="normal-case tracking-normal font-normal text-ink/40">(optional)</span></label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[#131610]/50 pointer-events-none">₹</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-ink/50 pointer-events-none">₹</span>
                 <input id="v-price" type="text" inputMode="decimal" value={price} onChange={(e) => setPrice(cleanDecimal(e.target.value))} onFocus={selectOnFocus}
                   placeholder={`Defaults to base price ${formatPrice(product.price?.amount, product.price?.currency)}`}
                   className={`${inputBase} ${inputState(priceError)} no-spin pl-8 tabular-nums`} />
               </div>
               {priceError
                 ? <p role="alert" className="mt-1.5 text-xs text-[#B4534B]">{priceError}</p>
-                : <p className="mt-1.5 text-xs text-[#131610]/45">Leave empty to use the product's base price.</p>}
+                : <p className="mt-1.5 text-xs text-ink/45">Leave empty to use the product's base price.</p>}
             </div>
           </div>
         </div>
       </fieldset>
 
       {/* Actions — sticky on mobile */}
-      <div className="sticky bottom-0 z-10 -mx-5 sm:-mx-7 md:mx-0 mt-8 px-5 sm:px-7 md:px-0 py-4 md:py-0 bg-white/95 backdrop-blur border-t border-black/10 md:border-0 md:static flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+      <div className="sticky bottom-0 z-10 -mx-5 sm:-mx-7 md:mx-0 mt-8 px-5 sm:px-7 md:px-0 py-4 md:py-0 bg-surface/95 backdrop-blur border-t border-ink/10 md:border-0 md:static flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
         <button type="button" onClick={onClose} disabled={submitting} className={btnSecondary}>Cancel</button>
         <button type="submit" disabled={!canSave} className={btnPrimary}>
           {submitting ? <><Spinner /> Saving…</> : "Save variant"}
@@ -504,11 +504,11 @@ const VariantsInventory = ({ product, loading, onVariantsChange, onDirtyChange, 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#131610]/50 inline-flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#131610]" /> Inventory
+          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-ink/50 inline-flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-ink" /> Inventory
           </p>
-          <h2 id="variants-title" className="mt-2 font-cormorant font-light text-4xl sm:text-5xl leading-none tracking-tight">Variants &amp; Inventory</h2>
-          <p className="mt-2 text-sm text-[#131610]/55 tabular-nums">
+          <h2 id="variants-title" className="mt-2 font-display font-semibold text-4xl sm:text-5xl leading-none tracking-tight">Variants &amp; Inventory</h2>
+          <p className="mt-2 text-sm text-ink/55 tabular-nums">
             {loading ? "Loading…" : variants.length
               ? `${variants.length} ${variants.length === 1 ? "variant" : "variants"} · ${totalStock.toLocaleString("en-IN")} in stock`
               : "Sizes, colours and stock for each version of this piece."}
@@ -520,8 +520,8 @@ const VariantsInventory = ({ product, loading, onVariantsChange, onDirtyChange, 
       </div>
 
       {firstVariant && !variants.length && (
-        <p className="mt-6 inline-flex items-center gap-2 h-9 px-3 rounded-full bg-[#C288A2]/12 text-[12px] font-medium text-[#131610]/75">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C288A2]" /> Product published — add your first variant to set sizes and stock.
+        <p className="mt-6 inline-flex items-center gap-2 h-9 px-3 rounded-full bg-accent-soft text-[12px] font-medium text-ink/75">
+          <span className="w-1.5 h-1.5 rounded-full bg-primary" /> Product published — add your first variant to set sizes and stock.
         </p>
       )}
 
@@ -530,7 +530,7 @@ const VariantsInventory = ({ product, loading, onVariantsChange, onDirtyChange, 
         className={`grid scroll-mt-20 transition-[grid-template-rows,opacity,margin] duration-300 ease-out ${form ? "grid-rows-[1fr] opacity-100 mt-8" : "grid-rows-[0fr] opacity-0 mt-0"}`}>
         <div className={expanded && form ? "" : "overflow-hidden"}>
           {formEl && (
-            <div className="bg-white rounded-xl border border-black/10 shadow-[0_8px_30px_rgba(19,22,16,0.06)] p-5 sm:p-7">{formEl}</div>
+            <div className="bg-surface rounded-xl border border-ink/10 shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-5 sm:p-7">{formEl}</div>
           )}
         </div>
       </div>
@@ -538,13 +538,13 @@ const VariantsInventory = ({ product, loading, onVariantsChange, onDirtyChange, 
       {/* List */}
       <div className="mt-8">
         {loading ? (
-          <div className="bg-white rounded-xl border border-black/10 divide-y divide-black/5">{[0, 1, 2].map((i) => <SkeletonCard key={i} />)}</div>
+          <div className="bg-surface rounded-xl border border-ink/10 divide-y divide-ink/5">{[0, 1, 2].map((i) => <SkeletonCard key={i} />)}</div>
         ) : variants.length ? (
           <div className="flex flex-col gap-4">
             {groupByColor(variants).map(([color, list]) => (
-              <div key={color} className="bg-white rounded-xl border border-black/10 shadow-[0_1px_2px_rgba(19,22,16,0.04)] overflow-hidden">
-                <p className="px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#131610]/45">{color}</p>
-                <div className="divide-y divide-black/5">
+              <div key={color} className="bg-surface rounded-xl border border-ink/10 shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden">
+                <p className="px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-ink/45">{color}</p>
+                <div className="divide-y divide-ink/5">
                   {list.map((v) => (
                     <VariantCard key={v._id} variant={v} product={product} index={variants.indexOf(v)} isNew={v._id === newId} busy={busyIds.has(v._id)}
                       onEdit={openForm} onDelete={setConfirmDelete} onStock={onStock} />
@@ -554,10 +554,10 @@ const VariantsInventory = ({ product, loading, onVariantsChange, onDirtyChange, 
             ))}
           </div>
         ) : !form && (
-          <div className="animate-rise bg-white rounded-xl border border-black/10 py-16 px-6 text-center">
-            <Icon d={I.layers} className="w-10 h-10 mx-auto text-[#131610]/25" />
-            <h3 className="mt-4 font-manrope font-bold text-lg tracking-tight">No variants yet</h3>
-            <p className="mt-1.5 text-sm text-[#131610]/55 max-w-sm mx-auto">Use Add variant above to list sizes, colours or fits so shoppers can pick exactly what they want.</p>
+          <div className="animate-rise bg-surface rounded-xl border border-ink/10 py-16 px-6 text-center">
+            <Icon d={I.layers} className="w-10 h-10 mx-auto text-ink/25" />
+            <h3 className="mt-4 font-sans font-bold text-lg tracking-tight">No variants yet</h3>
+            <p className="mt-1.5 text-sm text-ink/55 max-w-sm mx-auto">Use Add variant above to list sizes, colours or fits so shoppers can pick exactly what they want.</p>
           </div>
         )}
       </div>
@@ -565,10 +565,10 @@ const VariantsInventory = ({ product, loading, onVariantsChange, onDirtyChange, 
       {/* Delete confirm */}
       {confirmDelete && (
         <div className="fixed inset-0 z-[60] grid place-items-center p-4">
-          <div onClick={() => !busyIds.has(confirmDelete._id) && setConfirmDelete(null)} className="absolute inset-0 bg-[#131610]/40 animate-fade" />
-          <div role="alertdialog" aria-modal="true" aria-labelledby="del-title" className="animate-scale-in relative w-full max-w-sm bg-white rounded-xl border border-black/10 shadow-xl p-6">
-            <h3 id="del-title" className="font-manrope font-bold text-lg tracking-tight">Delete this variant?</h3>
-            <p className="mt-2 text-sm text-[#131610]/55">
+          <div onClick={() => !busyIds.has(confirmDelete._id) && setConfirmDelete(null)} className="absolute inset-0 bg-ink/40 animate-fade" />
+          <div role="alertdialog" aria-modal="true" aria-labelledby="del-title" className="animate-scale-in relative w-full max-w-sm bg-surface rounded-xl border border-ink/10 shadow-xl p-6">
+            <h3 id="del-title" className="font-sans font-bold text-lg tracking-tight">Delete this variant?</h3>
+            <p className="mt-2 text-sm text-ink/55">
               {Object.entries(attributesOf(confirmDelete)).map(([k, v]) => `${k}: ${v}`).join(", ") || "This variant"} will be removed from the product. This can't be undone.
             </p>
             <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
@@ -584,8 +584,8 @@ const VariantsInventory = ({ product, loading, onVariantsChange, onDirtyChange, 
       {/* Toasts */}
       <div className="fixed z-[70] bottom-4 inset-x-4 sm:inset-x-auto sm:right-6 sm:bottom-6 flex flex-col gap-2 items-stretch sm:items-end pointer-events-none" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} className="animate-rise pointer-events-auto flex items-center gap-2.5 px-4 h-12 rounded-lg bg-[#131610] text-white text-sm shadow-lg">
-            <span className={`w-1.5 h-1.5 rounded-full ${t.type === "error" ? "bg-[#C288A2]" : "bg-white"}`} />
+          <div key={t.id} className="animate-rise pointer-events-auto flex items-center gap-2.5 px-4 h-12 rounded-lg bg-primary text-cream text-sm shadow-lg">
+            <span className={`w-1.5 h-1.5 rounded-full ${t.type === "error" ? "bg-primary" : "bg-surface"}`} />
             {t.message}
           </div>
         ))}
@@ -596,9 +596,9 @@ const VariantsInventory = ({ product, loading, onVariantsChange, onDirtyChange, 
 
 const STYLES = `
 .variant-row { transition: background-color .2s ease-out; }
-.variant-row:hover { background: #FAFAFA; }
+.variant-row:hover { background: #F7F7F7; }
 .variant-card { transition: transform .25s ease-out, box-shadow .25s ease-out, border-color .25s ease-out; }
-.variant-card:hover { transform: translateY(-2px); border-color: rgba(0,0,0,.2); box-shadow: 0 10px 30px rgba(19,22,16,.06); }
+.variant-card:hover { transform: translateY(-2px); border-color: rgba(0,0,0,.3); box-shadow: 0 10px 30px rgba(0,0,0,.06); }
 @keyframes scale-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 .animate-scale-in { animation: scale-in .28s ease-out both; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -612,7 +612,7 @@ const STYLES = `
 .num-bump-a { animation: num-bump .2s ease-out; }
 .num-bump-b { animation: num-bump-b .2s ease-out; }
 @keyframes num-bump-b { 0% { transform: translateY(-3px); opacity: .5; } 100% { transform: none; opacity: 1; } }
-.skeleton { background: linear-gradient(90deg, #EEECE9 25%, #F6F5F3 50%, #EEECE9 75%); background-size: 200% 100%; animation: shimmer 1.6s ease-in-out infinite; }
+.skeleton { background: linear-gradient(90deg, #E7E7E4 25%, #FFFFFF 50%, #E7E7E4 75%); background-size: 200% 100%; animation: shimmer 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .variant-card:hover { transform: none; }
   .skeleton { animation: none; }

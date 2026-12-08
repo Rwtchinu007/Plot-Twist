@@ -6,7 +6,11 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "npx nodemon server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "import:catalog": "node scripts/importCatalog.js",
+    "remove:catalog": "node scripts/importCatalog.js --remove",
+    "import:myntra": "node scripts/importMyntra.js",
+    "remove:myntra": "node scripts/importMyntra.js --remove"
   },
   "keywords": [],
   "author": "",
