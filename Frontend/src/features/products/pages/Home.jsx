@@ -52,7 +52,7 @@ const Home = () => {
                             {products.map(product => {
                                 const imageUrl = product.images && product.images.length > 0
                                     ? product.images[ 0 ].url
-                                    : '/snitch_editorial_warm.png'; // Fallback
+                                    : '/editorial_warm.png'; // Fallback
 
                                 return (
                                     <div
@@ -114,7 +114,7 @@ const Home = () => {
                         className="text-[10px] uppercase tracking-[0.35em]"
                         style={{ fontFamily: "'Cormorant Garamond', serif", color: '#C9A96E' }}
                     >
-                        Snitch. © {new Date().getFullYear()}
+                        Plot Twist © {new Date().getFullYear()}
                     </span>
                 </footer>
             </div>

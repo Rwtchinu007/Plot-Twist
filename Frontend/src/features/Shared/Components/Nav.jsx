@@ -1,6 +1,7 @@
 import React from 'react'
 import { useSelector } from 'react-redux'
 import { useNavigate, Link } from 'react-router'
+import Logo from './Logo'
 
 const Nav = () => {
     const navigate = useNavigate()
@@ -10,10 +11,10 @@ const Nav = () => {
     return (
         <nav className="px-8 lg:px-16 xl:px-24 pt-10 pb-6 flex items-center justify-between border-b" style={{ borderColor: '#e4e2df' }}>
             <Link to="/"
-                className="text-sm font-medium tracking-[0.35em] uppercase hover:opacity-80 transition-opacity"
-                style={{ fontFamily: "'Cormorant Garamond', serif", color: '#C9A96E' }}
+                className="hover:opacity-80 transition-opacity"
+                style={{ color: "#1b1c1a" }}
             >
-                Snitch.
+                <Logo />
             </Link>
             <div className="flex gap-6 items-center text-[10px] uppercase tracking-[0.2em] font-medium" style={{ color: '#7A6E63' }}>
                 {user ? (

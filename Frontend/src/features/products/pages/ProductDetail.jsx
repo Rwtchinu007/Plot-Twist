@@ -110,7 +110,7 @@ const ProductDetail = () => {
     // Fallbacks
     const displayImages = (activeVariant?.images && activeVariant.images.length > 0)
         ? activeVariant.images
-        : (product.images && product.images.length > 0 ? product.images : [ { url: '/snitch_editorial_warm.png' } ]);
+        : (product.images && product.images.length > 0 ? product.images : [ { url: '/editorial_warm.png' } ]);
 
     const displayPrice = activeVariant?.price?.amount
         ? activeVariant.price

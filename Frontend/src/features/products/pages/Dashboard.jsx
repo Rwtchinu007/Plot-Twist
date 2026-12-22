@@ -38,12 +38,6 @@ const Dashboard = () => {
                         >
                             ←
                         </button>
-                        <span
-                            className="text-xs font-medium tracking-[0.32em] uppercase"
-                            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#C9A96E' }}
-                        >
-                            Snitch.
-                        </span>
                     </div>
 
                     {/* ── Page Header ── */}
@@ -86,7 +80,7 @@ const Dashboard = () => {
                             {sellerProducts.map(product => {
                                 const imageUrl = product.images && product.images.length > 0
                                     ? product.images[ 0 ].url
-                                    : '/snitch_editorial_warm.png'; // Fallback to our warm editorial
+                                    : '/editorial_warm.png'; // Fallback to our warm editorial
 
                                 return (
                                     <div

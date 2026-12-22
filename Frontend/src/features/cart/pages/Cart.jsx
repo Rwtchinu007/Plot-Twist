@@ -67,7 +67,7 @@ const Cart = () => {
             key: "rzp_test_UEiykRnvkk7Ls2",
             amount: order.amount, // Amount in paise
             currency: order.currency,
-            name: "Snitch",
+            name: "Plot Twist",
             description: "Test Transaction",
             order_id: order.id, // Generate order_id on server
             handler: async (response) => {
@@ -109,13 +109,6 @@ const Cart = () => {
                         className="px-8 lg:px-16 xl:px-24 pt-10 pb-6 flex items-center justify-between"
                         style={{ borderBottom: `1px solid ${tokens.surfaceHighest}` }}
                     >
-                        <Link
-                            to="/"
-                            className="text-sm font-medium tracking-[0.35em] uppercase hover:opacity-80 transition-opacity"
-                            style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.primary }}
-                        >
-                            Snitch.
-                        </Link>
                         <button
                             onClick={() => navigate(-1)}
                             className="text-[10px] uppercase tracking-[0.22em] font-medium transition-colors hover:opacity-70"

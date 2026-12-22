@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken"
 import { config } from "../config/config.js";
 
 
-async function sendTokenResponse(user, res, message) {
+async function sendTokenResponse(user, res, message, cookieOptions = {}) {
 
     const token = jwt.sign({
         id: user._id,
@@ -11,7 +11,7 @@ async function sendTokenResponse(user, res, message) {
         expiresIn: "7d"
     })
 
-    res.cookie("token", token)
+    res.cookie("token", token, cookieOptions)
 
     res.status(200).json({
         message,
@@ -60,7 +60,7 @@ export const register = async (req, res) => {
 }
 
 export const login = async (req, res) => {
-    const { email, password } = req.body;
+    const { email, password, remember } = req.body;
 
     const user = await userModel.findOne({ email });
 
@@ -74,7 +74,8 @@ export const login = async (req, res) => {
         return res.status(400).json({ message: "Invalid email or password" });
     }
 
-    await sendTokenResponse(user, res, "User logged in successfully")
+    // "Remember me" keeps the cookie as long as the token is valid; otherwise it ends with the browser session
+    await sendTokenResponse(user, res, "User logged in successfully", remember ? { maxAge: 7 * 24 * 60 * 60 * 1000 } : {})
 }
 
 export const googleCallback = async (req, res) => {

@@ -17,9 +17,9 @@ export const useAuth = () => {
         return data.user
     }
 
-    async function handleLogin({ email, password }) {
+    async function handleLogin({ email, password, remember = false }) {
 
-        const data = await login({ email, password })
+        const data = await login({ email, password, remember })
         dispatch(setUser(data.user))
         return data.user
     }

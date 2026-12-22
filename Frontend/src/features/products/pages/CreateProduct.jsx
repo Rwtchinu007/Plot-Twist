@@ -106,12 +106,6 @@ const CreateProduct = () => {
                         >
                             ←
                         </button>
-                        <span
-                            className="text-xs font-medium tracking-[0.32em] uppercase"
-                            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#C9A96E' }}
-                        >
-                            Snitch.
-                        </span>
                     </div>
 
                     {/* ── Page Header ── */}
