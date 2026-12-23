@@ -1,12 +1,21 @@
 import React, { useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import Hero from '../components/Hero';
 import { useProduct } from '../hooks/useProduct';
 import { Link } from 'react-router';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 
-const Home = () => {
-    const products = useSelector(state => state.product.products);
-    const user = useSelector(state => state.auth.user);
+const titles = {
+    home: 'Curated Archive',
+    all: 'Curated Archive',
+    new: 'New Arrivals',
+    bestsellers: 'Bestsellers',
+};
+
+const Home = ({ view = 'all' }) => {
+    const allProducts = useSelector(state => state.product.products);
+    const [ searchParams ] = useSearchParams();
+    const search = searchParams.get('search') || '';
     const { handleGetAllProducts } = useProduct();
 
     const navigate = useNavigate();
@@ -15,6 +24,25 @@ const Home = () => {
         handleGetAllProducts();
     }, []);
 
+    let products = allProducts || [];
+    if (search) {
+        products = products.filter(product => product.title.toLowerCase().includes(search.toLowerCase()));
+    }
+    if (view === 'new') {
+        // MongoDB ids start with the creation time, so the biggest id is the newest product
+        products = [ ...products ].sort((a, b) => b._id.localeCompare(a._id));
+    }
+    if (view === 'bestsellers') {
+        products = []; // needs sales data from the backend
+    }
+
+    // The hero already has the page's main heading
+    const Heading = view === 'home' ? 'h2' : 'h1';
+
+    let emptyMessage = 'We are currently preparing our next collection. Please check back later.';
+    if (search) emptyMessage = `Nothing matches “${search}”. Try another word.`;
+    if (view === 'bestsellers') emptyMessage = 'Our bestsellers are on the way. Browse the shop in the meantime.';
+
     return (
         <>
             {/* Google Fonts */}
@@ -22,6 +50,8 @@ const Home = () => {
                 href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
                 rel="stylesheet"
             />
+
+            {view === 'home' && <Hero />}
 
             <div
                 className="min-h-screen selection:bg-[#C9A96E]/30"
@@ -35,12 +65,12 @@ const Home = () => {
                         <span className="text-[10px] uppercase tracking-[0.24em] font-medium mb-6" style={{ color: '#C9A96E' }}>
                             The Collection
                         </span>
-                        <h1
+                        <Heading
                             className="text-5xl lg:text-7xl font-light leading-tight mb-6"
                             style={{ fontFamily: "'Cormorant Garamond', serif", color: '#1b1c1a' }}
                         >
-                            Curated Archive
-                        </h1>
+                            {search ? `Results for “${search}”` : titles[ view ]}
+                        </Heading>
                         <p className="max-w-xl mx-auto text-sm leading-relaxed" style={{ color: '#7A6E63' }}>
                             Discover our latest curation of premium minimalist pieces, meticulously designed for effortless elegance and enduring quality.
                         </p>
@@ -102,7 +132,7 @@ const Home = () => {
                                 No pieces available.
                             </h2>
                             <p className="max-w-md mx-auto text-sm leading-relaxed" style={{ color: '#7A6E63' }}>
-                                We are currently preparing our next collection. Please check back later.
+                                {emptyMessage}
                             </p>
                         </div>
                     )}

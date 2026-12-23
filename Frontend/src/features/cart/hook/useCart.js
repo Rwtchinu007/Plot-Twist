@@ -9,13 +9,13 @@ export const useCart = () => {
 
     async function handleAddItem({ productId, variantId }) {
         const data = await addItem({ productId, variantId })
+        await handleGetCart() // refresh the bag count in the navbar
 
         return data
     }
 
     async function handleGetCart() {
         const data = await getCart()
-        console.log(data)
         dispatch(setCart(data.cart))
     }
 

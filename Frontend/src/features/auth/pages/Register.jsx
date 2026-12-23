@@ -74,17 +74,17 @@ const Register = () => {
 
                 <label className="flex cursor-pointer items-center gap-2 text-sm">
                     <input
-                        type="checkbox" name="isSeller" className="size-4 accent-[#111]"
+                        type="checkbox" name="isSeller" className="size-4 accent-burgundy"
                         checked={formData.isSeller} onChange={handleChange}
                     />
                     Register as a seller
                 </label>
 
-                {message && <p role="alert" className="text-sm text-[#b42318]">{message}</p>}
+                {message && <p role="alert" className="text-sm text-burgundy">{message}</p>}
 
                 <button
                     type="submit" disabled={loading}
-                    className="h-11 cursor-pointer rounded-lg bg-[#111] text-sm font-semibold text-white hover:bg-[#333] disabled:opacity-60"
+                    className="h-11 cursor-pointer rounded-lg bg-obsidian text-sm font-semibold text-cream hover:bg-obsidian/85 disabled:opacity-60"
                 >
                     {loading ? 'Creating account...' : 'Create account'}
                 </button>

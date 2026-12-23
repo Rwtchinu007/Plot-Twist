@@ -35,7 +35,7 @@ const Login = () => {
         <AuthLayout
             image="/auth_login.jpg"
             title="Welcome back."
-            subtitle="Every fit tells a story. Pick up yours."
+            subtitle="Sign in to pick up where you left off."
             switchText="New to Plot Twist?"
             switchLabel="Create account"
             switchTo="/register"
@@ -56,7 +56,7 @@ const Login = () => {
                 <div className="flex items-center justify-between text-sm">
                     <label className="flex cursor-pointer items-center gap-2">
                         <input
-                            type="checkbox" name="remember" className="size-4 accent-[#111]"
+                            type="checkbox" name="remember" className="size-4 accent-burgundy"
                             checked={formData.remember} onChange={handleChange}
                         />
                         Remember me
@@ -70,11 +70,11 @@ const Login = () => {
                     </button>
                 </div>
 
-                {message && <p role="alert" className="text-sm text-[#b42318]">{message}</p>}
+                {message && <p role="alert" className="text-sm text-burgundy lg:-my-3">{message}</p>}
 
                 <button
                     type="submit" disabled={loading}
-                    className="h-11 cursor-pointer rounded-lg bg-[#111] text-sm font-semibold text-white hover:bg-[#333] disabled:opacity-60"
+                    className="h-11 cursor-pointer rounded-lg bg-obsidian text-sm font-semibold text-cream hover:bg-obsidian/85 disabled:opacity-60"
                 >
                     {loading ? 'Signing in...' : 'Sign in'}
                 </button>

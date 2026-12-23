@@ -1,1 +1,28 @@
 @import "tailwindcss";
+
+/* Plot Twist brand colours. Use them as bg-cream, text-obsidian, border-burgundy, etc. */
+@theme {
+    --font-sans: "Inter", sans-serif;
+    --font-tight: "Inter Tight", sans-serif;   /* hero headline, line 1 */
+    --font-display: "Instrument Serif", serif; /* hero headline, line 2 */
+
+    /* Hero entrance animations */
+    --animate-photo-in: photo-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-line-up: line-up 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-fade-in: fade-in 0.8s ease-out both;
+    --color-obsidian: #262628; /* primary: text, buttons */
+    --color-cream: #fff6ee;    /* secondary: backgrounds, text on dark */
+    --color-burgundy: #800020; /* accent: links, checked boxes, errors only */
+}
+
+@keyframes photo-in {
+    from { opacity: 0; transform: scale(1.05); }
+}
+
+@keyframes line-up {
+    from { transform: translateY(110%); }
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+}

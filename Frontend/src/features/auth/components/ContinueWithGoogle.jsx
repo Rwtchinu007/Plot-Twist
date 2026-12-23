@@ -3,7 +3,7 @@ import React from 'react'
 const ContinueWithGoogle = () => {
     return (
         <a href="/api/auth/google"
-            className="flex h-11 w-full items-center justify-center rounded-lg border border-[#dedad4] bg-white px-4 text-sm font-semibold text-[#111] transition-colors hover:border-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111]"
+            className="flex h-11 w-full items-center justify-center rounded-lg border border-obsidian/15 bg-white px-4 text-sm font-semibold text-obsidian transition-colors hover:border-obsidian focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obsidian"
         >
             <svg className="w-5 h-5 mr-3" viewBox="0 0 48 48">
                 <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>

@@ -1,65 +1,160 @@
-import React from 'react'
+import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { useNavigate, Link } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
+import { Heart, Menu, Search, ShoppingBag, X } from 'lucide-react'
+import { useCart } from '../../cart/hook/useCart'
 import Logo from './Logo'
+import SearchBar from './SearchBar'
+import AccountMenu from './AccountMenu'
+
+const links = [
+    { label: 'Shop', to: '/shop' },
+    { label: 'New Arrivals', to: '/new-arrivals' },
+    { label: 'Bestsellers', to: '/bestsellers' },
+]
+
+const iconStyle = 'flex size-9 cursor-pointer items-center justify-center transition-opacity duration-300 hover:opacity-60'
+
+// The line under a link grows from the left on hover and stays on the current page
+const linkStyle = ({ isActive }) =>
+    `relative py-1 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100 ${isActive ? 'after:scale-x-100' : 'after:scale-x-0'}`
 
 const Nav = () => {
-    const navigate = useNavigate()
     const user = useSelector(state => state.auth.user)
-    const cartItems = useSelector(state => state.cart?.items)
+    const cartItems = useSelector(state => state.cart.items)
+    const { handleGetCart } = useCart()
+
+    const [ menuOpen, setMenuOpen ] = useState(false)
+    const [ searchOpen, setSearchOpen ] = useState(false)
+    const [ scrolled, setScrolled ] = useState(false)
+
+    // See-through over the home page photo, solid everywhere else
+    const isHome = useLocation().pathname === '/'
+    const transparent = isHome && !scrolled && !menuOpen && !searchOpen
+
+    const itemCount = cartItems.reduce((total, item) => total + item.quantity, 0)
+
+    // Load the cart after sign in, so the bag shows the right count on every page
+    useEffect(() => {
+        if (user) handleGetCart().catch(console.error)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [ user ])
+
+    useEffect(() => {
+        const handleScroll = () => setScrolled(window.scrollY > 20)
+        handleScroll()
+        window.addEventListener('scroll', handleScroll)
+        return () => window.removeEventListener('scroll', handleScroll)
+    }, [])
+
+    const closeAll = () => {
+        setMenuOpen(false)
+        setSearchOpen(false)
+    }
 
     return (
-        <nav className="px-8 lg:px-16 xl:px-24 pt-10 pb-6 flex items-center justify-between border-b" style={{ borderColor: '#e4e2df' }}>
-            <Link to="/"
-                className="hover:opacity-80 transition-opacity"
-                style={{ color: "#1b1c1a" }}
-            >
-                <Logo />
-            </Link>
-            <div className="flex gap-6 items-center text-[10px] uppercase tracking-[0.2em] font-medium" style={{ color: '#7A6E63' }}>
-                {user ? (
-                    <>
-                        <span style={{ color: '#1b1c1a' }}>{user.fullname}</span>
-                        {user.role === 'seller' && (
-                            <Link to="/seller/dashboard" className="transition-colors hover:text-[#C9A96E]">Seller Dashboard</Link>
+        <header
+            className={`sticky top-0 z-40 border-b font-sans transition-colors duration-300 ${transparent ? 'border-transparent text-cream' : 'border-obsidian/10 bg-cream text-obsidian'}`}
+            onKeyDown={(e) => e.key === 'Escape' && closeAll()}
+        >
+            {/* Two equal side columns keep the logo in the exact centre */}
+            <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 sm:px-6 lg:h-16 lg:px-10">
+
+                {/* Left */}
+                <div>
+                    <button
+                        type="button"
+                        aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                        aria-expanded={menuOpen}
+                        onClick={() => { setMenuOpen(!menuOpen); setSearchOpen(false) }}
+                        className={`${iconStyle} -ml-2 lg:hidden`}
+                    >
+                        {menuOpen ? <X size={22} strokeWidth={1.5} /> : <Menu size={22} strokeWidth={1.5} />}
+                    </button>
+
+                    <nav aria-label="Main" className="hidden gap-8 text-[13px] font-medium tracking-wide lg:flex xl:gap-10">
+                        {links.map(link => (
+                            <NavLink key={link.to} to={link.to} className={linkStyle}>{link.label}</NavLink>
+                        ))}
+                    </nav>
+                </div>
+
+                {/* Centre */}
+                <Link to="/" onClick={closeAll} className="transition-opacity duration-300 hover:opacity-70">
+                    <Logo className="h-8 w-auto lg:h-9" />
+                </Link>
+
+                {/* Right */}
+                <div className="-mr-2 flex items-center justify-end lg:gap-2">
+                    <SearchBar className="mr-4 hidden w-44 lg:flex xl:w-52" />
+
+                    <button
+                        type="button"
+                        aria-label={searchOpen ? 'Close search' : 'Open search'}
+                        aria-expanded={searchOpen}
+                        onClick={() => { setSearchOpen(!searchOpen); setMenuOpen(false) }}
+                        className={`${iconStyle} lg:hidden`}
+                    >
+                        {searchOpen ? <X size={20} strokeWidth={1.5} /> : <Search size={20} strokeWidth={1.5} />}
+                    </button>
+
+                    <Link to="/wishlist" onClick={closeAll} aria-label="Wishlist" className={iconStyle}>
+                        <Heart size={20} strokeWidth={1.5} />
+                    </Link>
+
+                    {/* On mobile the account links are inside the menu */}
+                    <div className="hidden lg:block">
+                        <AccountMenu user={user} className={iconStyle} />
+                    </div>
+
+                    <Link
+                        to="/cart"
+                        onClick={closeAll}
+                        aria-label={`Shopping bag, ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
+                        className={`${iconStyle} relative`}
+                    >
+                        <ShoppingBag size={20} strokeWidth={1.5} />
+                        {itemCount > 0 && (
+                            <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-burgundy px-1 text-[10px] font-medium leading-none text-cream">
+                                {itemCount > 99 ? '99+' : itemCount}
+                            </span>
                         )}
-                        <Link
-                            to="/cart"
-                            className="relative flex items-center hover:opacity-70 transition-opacity"
-                            style={{ color: '#1b1c1a' }}
-                            aria-label="Shopping cart"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                                <line x1="3" y1="6" x2="21" y2="6" />
-                                <path d="M16 10a4 4 0 0 1-8 0" />
-                            </svg>
-                            {cartItems?.length > 0 && (
-                                <span
-                                    className="absolute -top-2 -right-2 flex items-center justify-center rounded-full text-white"
-                                    style={{
-                                        backgroundColor: '#C9A96E',
-                                        width: '16px',
-                                        height: '16px',
-                                        fontSize: '9px',
-                                        fontFamily: "'Inter', sans-serif",
-                                        fontWeight: 600,
-                                        letterSpacing: 0,
-                                    }}
-                                >
-                                    {cartItems.length > 9 ? '9+' : cartItems.length}
-                                </span>
-                            )}
-                        </Link>
-                    </>
-                ) : (
-                    <>
-                        <Link to="/login" className="transition-colors hover:text-[#C9A96E]">Sign In</Link>
-                        <Link to="/register" className="transition-colors hover:text-[#C9A96E]">Sign Up</Link>
-                    </>
-                )}
+                    </Link>
+                </div>
             </div>
-        </nav>
+
+            {/* Mobile search */}
+            {searchOpen && (
+                <div className="px-4 pb-4 sm:px-6 lg:hidden">
+                    <SearchBar autoFocus onSearch={closeAll} />
+                </div>
+            )}
+
+            {/* Mobile menu */}
+            {menuOpen && (
+                <div className="absolute inset-x-0 top-full flex h-[calc(100dvh-3.5rem)] flex-col justify-between overflow-y-auto border-t border-obsidian/10 bg-cream px-4 py-8 sm:px-6 lg:hidden">
+                    <nav aria-label="Mobile" className="flex flex-col items-start gap-6 text-2xl font-medium tracking-tight">
+                        {links.map(link => (
+                            <NavLink key={link.to} to={link.to} onClick={closeAll} className={linkStyle}>{link.label}</NavLink>
+                        ))}
+                    </nav>
+
+                    <div className="mt-10 flex flex-col items-start gap-4 border-t border-obsidian/10 pt-6 text-[15px] font-medium">
+                        {user ? (
+                            <>
+                                <p className="text-obsidian/70">{user.fullname}</p>
+                                {user.role === 'seller' && <Link to="/seller/dashboard" onClick={closeAll}>Seller dashboard</Link>}
+                            </>
+                        ) : (
+                            <>
+                                <Link to="/login">Sign in</Link>
+                                <Link to="/register">Create account</Link>
+                            </>
+                        )}
+                    </div>
+                </div>
+            )}
+        </header>
     )
 }
 
