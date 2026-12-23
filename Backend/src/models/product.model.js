@@ -15,10 +15,18 @@ const productSchema = new mongoose.Schema({
         ref: 'user',
         required: true
     },
+    gender: String, // "Women" or "Men"
+    category: String,
+    subcategory: String,
+    fabric: String,
+    fit: String,
+    style: String,
+    care: String,
     price: {
         type: priceSchema,
         required: true
     },
+    mrp: Number, // original price before discount, same currency as price
     images: [
         {
             url: {
@@ -47,7 +55,10 @@ const productSchema = new mongoose.Schema({
             },
             price: {
                 type: priceSchema,
-            }
+            },
+            mrp: Number,
+            sku: String,
+            colorHex: String
         },
 
     ]
