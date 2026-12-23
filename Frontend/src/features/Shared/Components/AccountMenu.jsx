@@ -30,9 +30,9 @@ const AccountMenu = ({ user, className }) => {
             {open && <div className="fixed inset-0" onClick={() => setOpen(false)} />}
 
             {open && (
-                <div className="absolute right-0 top-full mt-[13px] w-56 border border-obsidian/15 bg-cream p-5 text-[13px] text-obsidian">
+                <div className="absolute right-0 top-full mt-[13px] w-56 border border-obsidian/15 bg-porcelain p-5 text-[13px] text-obsidian">
                     <p className="truncate font-medium">{user.fullname}</p>
-                    <p className="mt-1 truncate text-xs text-obsidian/70">{user.email}</p>
+                    <p className="mt-1 truncate text-xs text-obsidian/80">{user.email}</p>
                     {user.role === 'seller' && (
                         <Link
                             to="/seller/dashboard"

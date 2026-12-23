@@ -75,22 +75,17 @@ const CreateProduct = () => {
         }
     };
 
-    const inputClass = "w-full bg-transparent outline-none py-4 text-sm transition-colors duration-300 placeholder:text-[#d0c5b5]";
-    const inputStyle = { color: '#1b1c1a', borderBottom: '1px solid #d0c5b5', fontFamily: "'Inter', sans-serif" };
-    const handleFocus = (e) => { e.target.style.borderBottomColor = '#C9A96E'; };
-    const handleBlur = (e) => { e.target.style.borderBottomColor = '#d0c5b5'; };
+    const inputClass = "w-full bg-transparent outline-none py-4 text-sm transition-colors duration-300 placeholder:text-ash/80";
+    const inputStyle = { color: 'var(--color-obsidian)', borderBottom: '1px solid var(--color-porcelain-dark)', fontFamily: 'var(--font-sans)' };
+    const handleFocus = (e) => { e.target.style.borderBottomColor = 'var(--color-obsidian)'; };
+    const handleBlur = (e) => { e.target.style.borderBottomColor = 'var(--color-porcelain-dark)'; };
 
     return (
         <>
-            {/* Google Fonts */}
-            <link
-                href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
-                rel="stylesheet"
-            />
 
             <div
-                className="min-h-screen selection:bg-[#C9A96E]/30"
-                style={{ backgroundColor: '#fbf9f6', fontFamily: "'Inter', sans-serif" }}
+                className="min-h-screen selection:bg-obsidian/20"
+                style={{ backgroundColor: 'var(--color-porcelain)', fontFamily: 'var(--font-sans)' }}
             >
                 <div className="max-w-6xl mx-auto px-8 lg:px-16 xl:px-24">
 
@@ -99,10 +94,10 @@ const CreateProduct = () => {
                         <button
                             onClick={() => navigate(-1)}
                             className="text-lg transition-colors duration-200 leading-none"
-                            style={{ color: '#B5ADA3' }}
+                            style={{ color: 'var(--color-ash)' }}
                             aria-label="Go back"
-                            onMouseEnter={e => e.currentTarget.style.color = '#C9A96E'}
-                            onMouseLeave={e => e.currentTarget.style.color = '#B5ADA3'}
+                            onMouseEnter={e => e.currentTarget.style.color = 'var(--color-burgundy)'}
+                            onMouseLeave={e => e.currentTarget.style.color = 'var(--color-ash)'}
                         >
                             ←
                         </button>
@@ -111,13 +106,13 @@ const CreateProduct = () => {
                     {/* ── Page Header ── */}
                     <div className="pt-10 pb-0">
                         <h1
-                            className="text-4xl lg:text-5xl font-light leading-tight"
-                            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#1b1c1a' }}
+                            className="text-3xl font-normal leading-tight tracking-[-0.01em] lg:text-[2rem]"
+                            style={{ fontFamily: 'var(--font-display)', color: 'var(--color-obsidian)' }}
                         >
                             New Listing
                         </h1>
                         {/* Gold rule separator */}
-                        <div className="mt-4 w-14 h-px" style={{ backgroundColor: '#C9A96E' }} />
+                        <div className="mt-4 w-14 h-px" style={{ backgroundColor: 'var(--color-obsidian)' }} />
                     </div>
 
                     {/* ── Form ── */}
@@ -131,8 +126,8 @@ const CreateProduct = () => {
                                 <div className="flex flex-col gap-2">
                                     <label
                                         htmlFor="cp-title"
-                                        className="text-[10px] uppercase tracking-[0.2em] font-medium"
-                                        style={{ color: '#7A6E63' }}
+                                        className="text-[13px] font-medium"
+                                        style={{ color: 'var(--color-ash)' }}
                                     >
                                         Product Title
                                     </label>
@@ -145,7 +140,7 @@ const CreateProduct = () => {
                                         required
                                         placeholder="e.g. Oversized Linen Shirt"
                                         className={inputClass}
-                                        style={inputStyle}
+ style={inputStyle}
                                         onFocus={handleFocus}
                                         onBlur={handleBlur}
                                     />
@@ -155,8 +150,8 @@ const CreateProduct = () => {
                                 <div className="flex flex-col gap-2">
                                     <label
                                         htmlFor="cp-description"
-                                        className="text-[10px] uppercase tracking-[0.2em] font-medium"
-                                        style={{ color: '#7A6E63' }}
+                                        className="text-[13px] font-medium"
+                                        style={{ color: 'var(--color-ash)' }}
                                     >
                                         Description
                                     </label>
@@ -167,7 +162,7 @@ const CreateProduct = () => {
                                         onChange={handleChange}
                                         rows={5}
                                         placeholder="Describe the product — material, fit, details..."
-                                        className="w-full bg-transparent outline-none py-4 text-sm transition-colors duration-300 resize-none leading-relaxed placeholder:text-[#d0c5b5]"
+                                        className="w-full bg-transparent outline-none py-4 text-sm transition-colors duration-300 resize-none leading-relaxed placeholder:text-ash/80"
                                         style={inputStyle}
                                         onFocus={handleFocus}
                                         onBlur={handleBlur}
@@ -176,13 +171,13 @@ const CreateProduct = () => {
 
                                 {/* Price */}
                                 <div className="flex flex-col gap-3">
-                                    <label className="text-[10px] uppercase tracking-[0.2em] font-medium" style={{ color: '#7A6E63' }}>
+                                    <label className="text-[13px] font-medium" style={{ color: 'var(--color-ash)' }}>
                                         Price
                                     </label>
                                     <div className="flex gap-5 items-end">
                                         {/* Amount */}
                                         <div className="flex flex-col gap-1 flex-[3]">
-                                            <span className="text-[9px] uppercase tracking-[0.18em]" style={{ color: '#B5ADA3' }}>Amount</span>
+                                            <span className="text-[13px]" style={{ color: 'var(--color-ash)' }}>Amount</span>
                                             <input
                                                 id="cp-priceAmount"
                                                 type="number"
@@ -194,14 +189,14 @@ const CreateProduct = () => {
                                                 step="0.01"
                                                 placeholder="0.00"
                                                 className={inputClass}
-                                                style={inputStyle}
+ style={inputStyle}
                                                 onFocus={handleFocus}
                                                 onBlur={handleBlur}
                                             />
                                         </div>
                                         {/* Currency */}
                                         <div className="flex flex-col gap-1 flex-[1]">
-                                            <span className="text-[9px] uppercase tracking-[0.18em]" style={{ color: '#B5ADA3' }}>Currency</span>
+                                            <span className="text-[13px]" style={{ color: 'var(--color-ash)' }}>Currency</span>
                                             <select
                                                 id="cp-priceCurrency"
                                                 name="priceCurrency"
@@ -213,7 +208,7 @@ const CreateProduct = () => {
                                                 onBlur={handleBlur}
                                             >
                                                 {CURRENCIES.map(c => (
-                                                    <option key={c} value={c} style={{ backgroundColor: '#fbf9f6', color: '#1b1c1a' }}>{c}</option>
+                                                    <option key={c} value={c} style={{ backgroundColor: 'var(--color-porcelain)', color: 'var(--color-obsidian)' }}>{c}</option>
                                                 ))}
                                             </select>
                                         </div>
@@ -224,10 +219,10 @@ const CreateProduct = () => {
                             {/* ── RIGHT COLUMN: Images ── */}
                             <div className="flex flex-col gap-4">
                                 <div className="flex items-center justify-between">
-                                    <label className="text-[10px] uppercase tracking-[0.2em] font-medium" style={{ color: '#7A6E63' }}>
+                                    <label className="text-[13px] font-medium" style={{ color: 'var(--color-ash)' }}>
                                         Images
                                     </label>
-                                    <span className="text-[10px]" style={{ color: '#B5ADA3' }}>
+                                    <span className="text-[10px]" style={{ color: 'var(--color-ash)' }}>
                                         {images.length}/{MAX_IMAGES}
                                     </span>
                                 </div>
@@ -241,27 +236,27 @@ const CreateProduct = () => {
                                         onClick={() => fileInputRef.current?.click()}
                                         className="border border-dashed px-8 py-14 lg:py-20 flex flex-col items-center gap-4 cursor-pointer transition-all duration-300"
                                         style={{
-                                            borderColor: isDragging ? '#C9A96E' : '#d0c5b5',
-                                            backgroundColor: isDragging ? 'rgba(201,169,110,0.04)' : 'transparent'
+                                            borderColor: isDragging ? 'var(--color-obsidian)' : 'var(--color-porcelain-dark)',
+                                            backgroundColor: isDragging ? 'rgb(38 38 40 / 0.05)' : 'transparent'
                                         }}
                                     >
                                         {/* Upload icon */}
                                         <div
                                             className="w-10 h-10 flex items-center justify-center border transition-colors duration-300"
-                                            style={{ borderColor: isDragging ? '#C9A96E' : '#d0c5b5', color: isDragging ? '#C9A96E' : '#B5ADA3' }}
+                                            style={{ borderColor: isDragging ? 'var(--color-obsidian)' : 'var(--color-porcelain-dark)', color: isDragging ? 'var(--color-obsidian)' : 'var(--color-ash)' }}
                                         >
                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                                             </svg>
                                         </div>
                                         <div className="text-center">
-                                            <p className="text-sm leading-relaxed" style={{ color: '#7A6E63' }}>
+                                            <p className="text-sm leading-relaxed" style={{ color: 'var(--color-ash)' }}>
                                                 Drop images here or{' '}
-                                                <span style={{ color: '#C9A96E', textDecoration: 'underline', textUnderlineOffset: '2px' }}>
+                                                <span style={{ color: 'var(--color-obsidian)', textDecoration: 'underline', textUnderlineOffset: '2px' }}>
                                                     tap to upload
                                                 </span>
                                             </p>
-                                            <p className="text-[10px] uppercase tracking-[0.15em] mt-2" style={{ color: '#B5ADA3' }}>
+                                            <p className="text-[13px] mt-2" style={{ color: 'var(--color-ash)' }}>
                                                 Up to {MAX_IMAGES} images
                                             </p>
                                         </div>
@@ -283,7 +278,7 @@ const CreateProduct = () => {
                                             <div
                                                 key={index}
                                                 className="relative aspect-square overflow-hidden group"
-                                                style={{ backgroundColor: '#eae8e5' }}
+                                                style={{ backgroundColor: 'var(--color-porcelain-light)' }}
                                             >
                                                 <img
                                                     src={img.preview}
@@ -294,8 +289,8 @@ const CreateProduct = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => removeImage(index)}
-                                                    className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-xs font-medium tracking-widest uppercase"
-                                                    style={{ backgroundColor: 'rgba(27,24,20,0.55)', color: '#fbf9f6' }}
+                                                    className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-xs font-medium tracking-widest "
+                                                    style={{ backgroundColor: 'rgb(38 38 40 / 0.6)', color: 'var(--color-porcelain)' }}
                                                     aria-label={`Remove image ${index + 1}`}
                                                 >
                                                     Remove
@@ -312,22 +307,22 @@ const CreateProduct = () => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="w-full py-5 text-[11px] uppercase tracking-[0.3em] font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full py-5 text-[13px] font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                                 style={{
-                                    backgroundColor: isSubmitting ? '#7A6E63' : '#1b1c1a',
-                                    color: '#fbf9f6',
-                                    fontFamily: "'Inter', sans-serif"
+                                    backgroundColor: isSubmitting ? 'var(--color-ash)' : 'var(--color-obsidian)',
+                                    color: 'var(--color-porcelain)',
+                                    fontFamily: 'var(--font-sans)'
                                 }}
                                 onMouseEnter={e => {
                                     if (!isSubmitting) {
-                                        e.currentTarget.style.backgroundColor = '#C9A96E';
-                                        e.currentTarget.style.color = '#1b1c1a';
+                                        e.currentTarget.style.backgroundColor = 'var(--color-porcelain-dark)';
+                                        e.currentTarget.style.color = 'var(--color-obsidian)';
                                     }
                                 }}
                                 onMouseLeave={e => {
                                     if (!isSubmitting) {
-                                        e.currentTarget.style.backgroundColor = '#1b1c1a';
-                                        e.currentTarget.style.color = '#fbf9f6';
+                                        e.currentTarget.style.backgroundColor = 'var(--color-obsidian)';
+                                        e.currentTarget.style.color = 'var(--color-porcelain)';
                                     }
                                 }}
                             >

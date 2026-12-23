@@ -1,10 +1,12 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { useParams, Link, useNavigate } from 'react-router';
+import { useParams, Link, useNavigate, useSearchParams } from 'react-router';
 import { useProduct } from '../hooks/useProduct';
 import { useCart } from '../../cart/hook/useCart';
+import { formatPrice } from '../../Shared/formatPrice';
 
 const ProductDetail = () => {
     const { productId } = useParams();
+    const [ searchParams ] = useSearchParams();
     const [ product, setProduct ] = useState(null);
     const [ selectedImage, setSelectedImage ] = useState(0);
     const [ selectedAttributes, setSelectedAttributes ] = useState({});
@@ -31,7 +33,10 @@ const ProductDetail = () => {
 
     useEffect(() => {
         if (product?.variants?.length > 0) {
-            setSelectedAttributes(product.variants[ 0 ].attributes || {});
+            // Start on the colour picked on the product card, if there was one
+            const pickedColor = searchParams.get('color');
+            const startVariant = product.variants.find(variant => variant.attributes?.Color === pickedColor) || product.variants[ 0 ];
+            setSelectedAttributes(startVariant.attributes || {});
         }
     }, [ product ]);
 
@@ -97,8 +102,8 @@ const ProductDetail = () => {
 
     if (!product) {
         return (
-            <div className="min-h-screen flex items-center justify-center selection:bg-[#C9A96E]/30" style={{ backgroundColor: '#fbf9f6' }}>
-                <p style={{ fontFamily: "'Inter', sans-serif", color: '#B5ADA3' }} className="text-[10px] uppercase tracking-[0.2em] font-medium animate-pulse">
+            <div className="min-h-screen flex items-center justify-center selection:bg-obsidian/20" style={{ backgroundColor: 'var(--color-porcelain)' }}>
+                <p style={{ fontFamily: 'var(--font-sans)', color: 'var(--color-ash)' }} className="text-[13px] font-medium animate-pulse">
                     Retrieving piece...
                 </p>
             </div>
@@ -118,15 +123,10 @@ const ProductDetail = () => {
 
     return (
         <>
-            {/* Google Fonts */}
-            <link
-                href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
-                rel="stylesheet"
-            />
 
             <div
-                className="min-h-screen selection:bg-[#C9A96E]/30 pb-24"
-                style={{ backgroundColor: '#fbf9f6', fontFamily: "'Inter', sans-serif" }}
+                className="min-h-screen selection:bg-obsidian/20 pb-24"
+                style={{ backgroundColor: 'var(--color-porcelain)', fontFamily: 'var(--font-sans)' }}
             >
 
                 <div className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24 pt-12 lg:pt-20">
@@ -137,28 +137,28 @@ const ProductDetail = () => {
 
                             {/* Thumbnails (Vertical on Desktop, Horizontal on Mobile) */}
                             {displayImages.length > 1 && (
-                                <div className="flex flex-row md:flex-col gap-4 overflow-x-auto md:overflow-y-auto pb-2 md:pb-0 scrollbar-hide w-full md:w-20 lg:w-24 flex-shrink-0 md:max-h-[calc(100vh-200px)]">
+                                <div className="flex flex-row md:flex-col gap-4 overflow-x-auto md:overflow-y-auto pb-2 md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden w-full md:w-20 lg:w-24 flex-shrink-0 md:max-h-[calc(100vh-200px)]">
                                     {displayImages.map((img, idx) => (
                                         <button
                                             key={idx}
                                             onClick={() => setSelectedImage(idx)}
-                                            className={`flex-shrink-0 w-20 md:w-full aspect-[4/5] overflow-hidden transition-all duration-300 ${selectedImage === idx ? 'opacity-100 ring-1 ring-[#C9A96E] ring-offset-2' : 'opacity-50 hover:opacity-100'}`}
-                                            style={{ backgroundColor: '#f5f3f0', '--tw-ring-offset-color': '#fbf9f6' }}
+                                            className={`flex-shrink-0 w-20 md:w-full aspect-[4/5] overflow-hidden transition-all duration-300 ${selectedImage === idx ? 'opacity-100 ring-1 ring-obsidian ring-offset-2' : 'opacity-50 hover:opacity-100'}`}
+                                            style={{ backgroundColor: 'var(--color-porcelain-shade)', '--tw-ring-offset-color': 'var(--color-porcelain)' }}
                                         >
                                             <img
 
-                                                src={img.url} alt={`View ${idx + 1}`} className="w-full h-full object-cover" />
+                                                src={img.url} alt={`View ${idx + 1}`} className="w-full h-full object-cover mix-blend-multiply" />
                                         </button>
                                     ))}
                                 </div>
                             )}
 
                             {/* Main Image */}
-                            <div className="relative w-full aspect-4/5 overflow-hidden group" style={{ backgroundColor: '#f5f3f0' }}>
+                            <div className="relative w-full aspect-4/5 overflow-hidden isolate group" style={{ backgroundColor: 'var(--color-porcelain-shade)' }}>
                                 <img
                                     src={displayImages[ selectedImage ]?.url || displayImages[ 0 ].url}
                                     alt={product.title}
-                                    className="w-full h-full object-cover transition-opacity duration-500"
+                                    className="w-full h-full object-cover mix-blend-multiply transition-opacity duration-500"
 
                                 />
                                 {displayImages.length > 1 && (
@@ -166,9 +166,9 @@ const ProductDetail = () => {
                                         <button
                                             onClick={() => setSelectedImage(prev => prev === 0 ? displayImages.length - 1 : prev - 1)}
                                             className="absolute left-4 lg:left-6 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 border"
-                                            style={{ backgroundColor: 'rgba(251,249,246,0.8)', borderColor: '#e4e2df', color: '#1b1c1a' }}
-                                            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#fbf9f6'}
-                                            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(251,249,246,0.8)'}
+                                            style={{ backgroundColor: 'rgb(241 237 225 / 0.8)', borderColor: 'var(--color-porcelain-dark)', color: 'var(--color-obsidian)' }}
+                                            onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--color-porcelain)'}
+                                            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgb(241 237 225 / 0.8)'}
                                             aria-label="Previous image"
                                         >
                                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.2" d="M15 19l-7-7 7-7" /></svg>
@@ -176,9 +176,9 @@ const ProductDetail = () => {
                                         <button
                                             onClick={() => setSelectedImage(prev => prev === displayImages.length - 1 ? 0 : prev + 1)}
                                             className="absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 border"
-                                            style={{ backgroundColor: 'rgba(251,249,246,0.8)', borderColor: '#e4e2df', color: '#1b1c1a' }}
-                                            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#fbf9f6'}
-                                            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(251,249,246,0.8)'}
+                                            style={{ backgroundColor: 'rgb(241 237 225 / 0.8)', borderColor: 'var(--color-porcelain-dark)', color: 'var(--color-obsidian)' }}
+                                            onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--color-porcelain)'}
+                                            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgb(241 237 225 / 0.8)'}
                                             aria-label="Next image"
                                         >
                                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.2" d="M9 5l7 7-7 7" /></svg>
@@ -192,27 +192,27 @@ const ProductDetail = () => {
                         <div className="w-full lg:w-[30%] lg:sticky lg:top-24 flex flex-col pt-4">
 
                             <h1
-                                className="text-4xl md:text-5xl lg:text-6xl font-light leading-[1.05] mb-6"
-                                style={{ fontFamily: "'Cormorant Garamond', serif", color: '#1b1c1a' }}
+                                className="text-3xl font-normal leading-tight tracking-[-0.01em] lg:text-[2rem] mb-3"
+                                style={{ fontFamily: 'var(--font-display)', color: 'var(--color-obsidian)' }}
                             >
                                 {product.title}
                             </h1>
 
                             <div className="mb-8">
                                 <span
-                                    className="text-sm uppercase tracking-[0.2em] font-medium"
-                                    style={{ color: '#1b1c1a' }}
+                                    className="text-base"
+                                    style={{ color: 'var(--color-obsidian)' }}
                                 >
-                                    {displayPrice?.currency} {displayPrice?.amount?.toLocaleString()}
+                                    {displayPrice?.amount != null && formatPrice(displayPrice.amount, displayPrice.currency)}
                                 </span>
                             </div>
 
-                            <div className="h-px w-full mb-8" style={{ backgroundColor: '#e4e2df' }} />
+                            <div className="h-px w-full mb-8" style={{ backgroundColor: 'var(--color-porcelain-dark)' }} />
 
                             {/* Options/Variants */}
                             {Object.entries(availableAttributes).map(([ attrName, values ]) => (
                                 <div key={attrName} className="mb-6">
-                                    <h3 className="text-[10px] uppercase tracking-[0.24em] font-medium mb-3" style={{ color: '#C9A96E' }}>
+                                    <h3 className="text-[13px] font-medium mb-3" style={{ color: 'var(--color-obsidian)' }}>
                                         {attrName}
                                     </h3>
                                     <div className="flex flex-wrap gap-2">
@@ -222,7 +222,7 @@ const ProductDetail = () => {
                                                 <button
                                                     key={val}
                                                     onClick={() => handleAttributeChange(attrName, val)}
-                                                    className={`px-4 py-2 text-[11px] uppercase tracking-[0.15em] font-medium transition-all duration-300 border ${isSelected ? 'border-[#1b1c1a] bg-[#1b1c1a] text-[#fbf9f6]' : 'border-[#d0c5b5] text-[#1b1c1a] hover:border-[#1b1c1a]'}`}
+                                                    className={`px-4 py-2 text-[13px] font-medium transition-all duration-300 border ${isSelected ? 'border-obsidian bg-obsidian text-porcelain' : 'border-porcelain-dark text-obsidian hover:border-obsidian'}`}
                                                     style={isSelected ? {} : { backgroundColor: 'transparent' }}
                                                 >
                                                     {val}
@@ -236,17 +236,17 @@ const ProductDetail = () => {
                             {/* Stock Information */}
                             {activeVariant && activeVariant.stock !== undefined && (
                                 <div className="mb-6">
-                                    <span className={`text-[10px] uppercase tracking-[0.2em] font-medium ${activeVariant.stock > 0 ? 'text-green-700' : 'text-red-700'}`}>
+                                    <span className={`text-[13px] font-medium ${activeVariant.stock > 0 ? 'text-green-900' : 'text-burgundy'}`}>
                                         {activeVariant.stock > 0 ? `${activeVariant.stock} in stock` : 'Out of stock'}
                                     </span>
                                 </div>
                             )}
 
                             <div className="mb-12">
-                                <h3 className="text-[10px] uppercase tracking-[0.24em] font-medium mb-4" style={{ color: '#C9A96E' }}>
+                                <h3 className="text-[13px] font-medium mb-4" style={{ color: 'var(--color-obsidian)' }}>
                                     The Details
                                 </h3>
-                                <p className="text-sm leading-relaxed" style={{ color: '#7A6E63' }}>
+                                <p className="text-sm leading-relaxed" style={{ color: 'var(--color-ash)' }}>
                                     {product.description}
                                 </p>
                             </div>
@@ -254,19 +254,19 @@ const ProductDetail = () => {
                             {/* Actions */}
                             <div className="flex flex-col gap-4 mt-auto">
                                 <button
-                                    className="w-full py-4 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300"
+                                    className="w-full py-4 text-[13px] font-medium transition-all duration-300"
                                     style={{
-                                        backgroundColor: '#1b1c1a',
-                                        color: '#fbf9f6',
-                                        fontFamily: "'Inter', sans-serif"
+                                        backgroundColor: 'var(--color-obsidian)',
+                                        color: 'var(--color-porcelain)',
+                                        fontFamily: 'var(--font-sans)'
                                     }}
                                     onMouseEnter={e => {
-                                        e.currentTarget.style.backgroundColor = '#C9A96E';
-                                        e.currentTarget.style.color = '#1b1c1a';
+                                        e.currentTarget.style.backgroundColor = 'var(--color-porcelain-dark)';
+                                        e.currentTarget.style.color = 'var(--color-obsidian)';
                                     }}
                                     onMouseLeave={e => {
-                                        e.currentTarget.style.backgroundColor = '#1b1c1a';
-                                        e.currentTarget.style.color = '#fbf9f6';
+                                        e.currentTarget.style.backgroundColor = 'var(--color-obsidian)';
+                                        e.currentTarget.style.color = 'var(--color-porcelain)';
                                     }}
                                     onClick={() => {
                                         handleAddItem({
@@ -279,18 +279,18 @@ const ProductDetail = () => {
                                 </button>
 
                                 <button
-                                    className="w-full py-4 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300 border"
+                                    className="w-full py-4 text-[13px] font-medium transition-all duration-300 border"
                                     style={{
                                         backgroundColor: 'transparent',
-                                        borderColor: '#d0c5b5',
-                                        color: '#1b1c1a',
-                                        fontFamily: "'Inter', sans-serif"
+                                        borderColor: 'var(--color-porcelain-dark)',
+                                        color: 'var(--color-obsidian)',
+                                        fontFamily: 'var(--font-sans)'
                                     }}
                                     onMouseEnter={e => {
-                                        e.currentTarget.style.borderColor = '#C9A96E';
+                                        e.currentTarget.style.borderColor = 'var(--color-obsidian)';
                                     }}
                                     onMouseLeave={e => {
-                                        e.currentTarget.style.borderColor = '#d0c5b5';
+                                        e.currentTarget.style.borderColor = 'var(--color-porcelain-dark)';
                                     }}
                                 >
                                     Buy Now
@@ -298,16 +298,16 @@ const ProductDetail = () => {
                             </div>
 
                             {/* Extra elegant details */}
-                            <div className="mt-14 space-y-4 text-[10px] uppercase tracking-[0.1em]" style={{ color: '#B5ADA3' }}>
-                                <div className="flex justify-between border-b pb-3" style={{ borderColor: '#e4e2df' }}>
+                            <div className="mt-14 space-y-4 text-[13px]" style={{ color: 'var(--color-ash)' }}>
+                                <div className="flex justify-between border-b pb-3" style={{ borderColor: 'var(--color-porcelain-dark)' }}>
                                     <span>Shipping</span>
-                                    <span>Complimentary over INR 15,000</span>
+                                    <span>Complimentary over ₹15,000</span>
                                 </div>
-                                <div className="flex justify-between border-b pb-3" style={{ borderColor: '#e4e2df' }}>
+                                <div className="flex justify-between border-b pb-3" style={{ borderColor: 'var(--color-porcelain-dark)' }}>
                                     <span>Returns</span>
                                     <span>Within 14 days of delivery</span>
                                 </div>
-                                <div className="flex justify-between border-b pb-3" style={{ borderColor: '#e4e2df' }}>
+                                <div className="flex justify-between border-b pb-3" style={{ borderColor: 'var(--color-porcelain-dark)' }}>
                                     <span>Authenticity</span>
                                     <span>100% Guaranteed</span>
                                 </div>

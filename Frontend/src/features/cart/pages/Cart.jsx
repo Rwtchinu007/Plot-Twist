@@ -3,22 +3,23 @@ import { useSelector } from 'react-redux'
 import { useCart } from '../hook/useCart'
 import { Link, useNavigate } from 'react-router'
 import { useRazorpay } from "react-razorpay";
+import { formatPrice } from '../../Shared/formatPrice'
 
 /* ─── Inline styles & tokens matching the "Avenue Montaigne" design system ─── */
 const tokens = {
-    surface: '#fbf9f6',
-    surfaceLow: '#f5f3f0',
-    surfaceLowest: '#ffffff',
-    surfaceHigh: '#eae8e5',
-    surfaceHighest: '#e4e2df',
-    onSurface: '#1b1c1a',
-    onSurfaceVariant: '#4d463a',
-    secondary: '#7A6E63',
-    muted: '#B5ADA3',
-    primary: '#C9A96E',
-    primaryDark: '#745a27',
-    outlineVariant: '#d0c5b5',
-    outline: '#7f7668',
+    surface: 'var(--color-porcelain)',
+    surfaceLow: 'var(--color-porcelain-light)',
+    surfaceLowest: 'var(--color-porcelain-light)',
+    surfaceHigh: 'var(--color-porcelain-light)',
+    surfaceHighest: 'var(--color-porcelain-dark)',
+    onSurface: 'var(--color-obsidian)',
+    onSurfaceVariant: 'var(--color-ash)',
+    secondary: 'var(--color-ash)',
+    muted: 'var(--color-ash)',
+    primary: 'var(--color-obsidian)',
+    primaryDark: 'var(--color-obsidian)',
+    outlineVariant: 'var(--color-porcelain-dark)',
+    outline: 'var(--color-ash)',
 }
 
 const Cart = () => {
@@ -55,7 +56,7 @@ const Cart = () => {
     }
 
     const formatCurrency = (amount, currency = 'INR') =>
-        `${currency} ${Number(amount).toLocaleString('en-IN')}`
+        formatPrice(Number(amount), currency)
 
 
     async function handleCheckout() {
@@ -84,7 +85,7 @@ const Cart = () => {
                 contact: user?.contact,
             },
             theme: {
-                color: tokens.primary,
+                color: '#262628', // Razorpay needs a plain hex colour
             },
         };
 
@@ -96,13 +97,9 @@ const Cart = () => {
     if (!cart?.items?.length) {
         return (
             <>
-                <link
-                    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
-                    rel="stylesheet"
-                />
                 <div
                     className="min-h-screen flex flex-col"
-                    style={{ backgroundColor: tokens.surface, fontFamily: "'Inter', sans-serif" }}
+                    style={{ backgroundColor: tokens.surface, fontFamily: 'var(--font-sans)' }}
                 >
                     {/* Nav */}
                     <nav
@@ -111,7 +108,7 @@ const Cart = () => {
                     >
                         <button
                             onClick={() => navigate(-1)}
-                            className="text-[10px] uppercase tracking-[0.22em] font-medium transition-colors hover:opacity-70"
+                            className="text-[13px] font-medium transition-colors hover:opacity-70"
                             style={{ color: tokens.secondary }}
                         >
                             Return to Archive
@@ -120,26 +117,26 @@ const Cart = () => {
 
                     <div className="flex-1 flex flex-col items-center justify-center gap-6 pb-24 px-8">
                         <p
-                            className="text-5xl md:text-6xl font-light leading-tight"
-                            style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
+                            className="text-3xl leading-tight tracking-[-0.01em]"
+                            style={{ fontFamily: 'var(--font-display)', color: tokens.onSurface }}
                         >
                             Your selection is empty.
                         </p>
                         <p
-                            className="text-[10px] uppercase tracking-[0.22em]"
+                            className="text-[13px]"
                             style={{ color: tokens.muted }}
                         >
                             Curate your collection
                         </p>
                         <Link
                             to="/"
-                            className="mt-4 px-10 py-4 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300"
+                            className="mt-4 px-10 py-4 text-[13px] font-medium transition-all duration-300"
                             style={{
                                 backgroundColor: tokens.onSurface,
                                 color: tokens.surface,
                             }}
                             onMouseEnter={e => {
-                                e.currentTarget.style.backgroundColor = tokens.primary
+                                e.currentTarget.style.backgroundColor = 'var(--color-porcelain-dark)'
                                 e.currentTarget.style.color = tokens.onSurface
                             }}
                             onMouseLeave={e => {
@@ -157,15 +154,10 @@ const Cart = () => {
 
     return (
         <>
-            {/* Google Fonts */}
-            <link
-                href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
-                rel="stylesheet"
-            />
 
             <div
-                className="min-h-screen pb-24 selection:bg-[#C9A96E]/30"
-                style={{ backgroundColor: tokens.surface, fontFamily: "'Inter', sans-serif" }}
+                className="min-h-screen pb-24 selection:bg-obsidian/20"
+                style={{ backgroundColor: tokens.surface, fontFamily: 'var(--font-sans)' }}
             >
 
 
@@ -180,17 +172,17 @@ const Cart = () => {
                             {/* Heading */}
                             <div className="mb-10">
                                 <h1
-                                    className="font-light leading-[1.05] mb-2"
+                                    className="leading-[1.05] mb-2"
                                     style={{
-                                        fontFamily: "'Cormorant Garamond', serif",
+                                        fontFamily: 'var(--font-display)',
                                         color: tokens.onSurface,
-                                        fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
+                                        fontSize: '2rem',
                                     }}
                                 >
                                     Your Selection
                                 </h1>
                                 <p
-                                    className="text-[10px] uppercase tracking-[0.24em] font-medium"
+                                    className="text-[13px] font-medium"
                                     style={{ color: tokens.muted }}
                                 >
                                     {cart?.items?.length} {cart?.items?.length === 1 ? 'piece' : 'pieces'}
@@ -244,10 +236,10 @@ const Cart = () => {
                                                 <div>
                                                     {/* Title */}
                                                     <h2
-                                                        className="font-light leading-tight mb-3"
+                                                        className="leading-tight mb-3"
                                                         style={{
-                                                            fontFamily: "'Cormorant Garamond', serif",
-                                                            fontSize: 'clamp(1.2rem, 2.5vw, 1.6rem)',
+                                                            fontFamily: 'var(--font-display)',
+                                                            fontSize: '1.25rem',
                                                             color: tokens.onSurface,
                                                         }}
                                                     >
@@ -260,7 +252,7 @@ const Cart = () => {
                                                             {Object.entries(attributes).map(([ key, val ]) => (
                                                                 <span
                                                                     key={key}
-                                                                    className="px-3 py-1 text-[9px] uppercase tracking-[0.18em] font-medium"
+                                                                    className="px-3 py-1 text-[13px] font-medium"
                                                                     style={{
                                                                         backgroundColor: tokens.primary,
                                                                         color: '#fff',
@@ -274,7 +266,7 @@ const Cart = () => {
 
                                                     {/* Price */}
                                                     <p
-                                                        className="text-[11px] uppercase tracking-[0.2em] font-medium mb-1"
+                                                        className="text-[13px] font-medium mb-1"
                                                         style={{ color: tokens.onSurface }}
                                                     >
                                                         {displayPrice
@@ -285,7 +277,7 @@ const Cart = () => {
                                                     {/* Stock */}
                                                     {stock !== undefined && (
                                                         <p
-                                                            className="text-[10px] uppercase tracking-[0.15em] mb-4"
+                                                            className="text-[13px] mb-4"
                                                             style={{ color: tokens.muted }}
                                                         >
                                                             {stock > 0 ? `${stock} in stock` : 'Out of stock'}
@@ -295,8 +287,8 @@ const Cart = () => {
                                                         displayPrice && variantPrice && displayPrice.amount !== variantPrice.amount && (
                                                             <>
                                                                 {displayPrice.amount > variantPrice.amount
-                                                                    ? <p className="text-[10px] uppercase tracking-[0.15em] mb-4 text-green-800 font-bold" > you will get this at {formatCurrency(variantPrice.amount, variantPrice.currency)} save {Math.abs(variantPrice.amount - displayPrice.amount)}.  </p>
-                                                                    : <p className="text-[10px] uppercase tracking-[0.15em] mb-4 text-red-600 font-bold" > Warning this product will cost you {Math.abs(variantPrice.amount - displayPrice.amount)} more.  </p>
+                                                                    ? <p className="text-[13px] mb-4 text-green-800 font-bold" > you will get this at {formatCurrency(variantPrice.amount, variantPrice.currency)} save {Math.abs(variantPrice.amount - displayPrice.amount)}.  </p>
+                                                                    : <p className="text-[13px] mb-4 text-red-600 font-bold" > Warning this product will cost you {Math.abs(variantPrice.amount - displayPrice.amount)} more.  </p>
                                                                 }
                                                             </>
                                                         )
@@ -339,7 +331,7 @@ const Cart = () => {
                                                     {/* Remove */}
                                                     <button
                                                         id={`remove-${_id}`}
-                                                        className="text-[10px] uppercase tracking-[0.22em] font-medium transition-all duration-200 hover:underline hover:opacity-70"
+                                                        className="text-[13px] font-medium transition-all duration-200 hover:underline hover:opacity-70"
                                                         style={{ color: tokens.muted }}
                                                     >
                                                         Remove
@@ -353,12 +345,12 @@ const Cart = () => {
 
                             {/* Policy strip */}
                             <div
-                                className="mt-10 pt-8 grid grid-cols-3 gap-4 text-[10px] uppercase tracking-[0.12em]"
+                                className="mt-10 pt-8 grid grid-cols-3 gap-4 text-[13px]"
                                 style={{ borderTop: `1px solid ${tokens.surfaceHighest}`, color: tokens.muted }}
                             >
                                 <div>
                                     <p className="font-medium mb-1" style={{ color: tokens.secondary }}>Shipping</p>
-                                    <p>Complimentary over INR 15,000</p>
+                                    <p>Complimentary over ₹15,000</p>
                                 </div>
                                 <div>
                                     <p className="font-medium mb-1" style={{ color: tokens.secondary }}>Returns</p>
@@ -377,14 +369,14 @@ const Cart = () => {
                         <div className="w-full lg:w-[35%] lg:sticky lg:top-28">
                             <div
                                 className="p-8"
-                                style={{ backgroundColor: tokens.surfaceLowest, boxShadow: '0 20px 40px rgba(27,28,26,0.04)' }}
+                                style={{ backgroundColor: tokens.surfaceLowest, boxShadow: 'none' }}
                             >
                                 {/* Heading */}
                                 <h2
-                                    className="font-light mb-6"
+                                    className="mb-6"
                                     style={{
-                                        fontFamily: "'Cormorant Garamond', serif",
-                                        fontSize: '1.75rem',
+                                        fontFamily: 'var(--font-display)',
+                                        fontSize: '1.5rem',
                                         color: tokens.onSurface,
                                     }}
                                 >
@@ -398,13 +390,13 @@ const Cart = () => {
                                 <div className="flex flex-col gap-4 mb-6">
                                     <div className="flex justify-between items-baseline">
                                         <span
-                                            className="text-[10px] uppercase tracking-[0.18em]"
+                                            className="text-[13px]"
                                             style={{ color: tokens.secondary }}
                                         >
                                             Subtotal
                                         </span>
                                         <span
-                                            className="text-[11px] uppercase tracking-[0.12em] font-medium"
+                                            className="text-[13px] font-medium"
                                             style={{ color: tokens.onSurface }}
                                         >
                                             {formatCurrency(cart.totalPrice)}
@@ -413,28 +405,28 @@ const Cart = () => {
 
                                     <div className="flex justify-between items-baseline">
                                         <span
-                                            className="text-[10px] uppercase tracking-[0.18em]"
+                                            className="text-[13px]"
                                             style={{ color: tokens.secondary }}
                                         >
                                             Shipping
                                         </span>
                                         <span
-                                            className="text-[10px] uppercase tracking-[0.1em]"
-                                            style={{ color: cart.totalPrice >= 15000 ? '#5a7a5a' : tokens.muted }}
+                                            className="text-[13px]"
+                                            style={{ color: cart.totalPrice >= 15000 ? '#3d5a3d' : tokens.muted }}
                                         >
-                                            {cart.totalPrice >= 15000 ? 'Complimentary' : `Complimentary over INR 15,000`}
+                                            {cart.totalPrice >= 15000 ? 'Complimentary' : `Complimentary over ₹15,000`}
                                         </span>
                                     </div>
 
                                     <div className="flex justify-between items-baseline">
                                         <span
-                                            className="text-[10px] uppercase tracking-[0.18em]"
+                                            className="text-[13px]"
                                             style={{ color: tokens.secondary }}
                                         >
                                             Duties & Taxes
                                         </span>
                                         <span
-                                            className="text-[10px] uppercase tracking-[0.1em]"
+                                            className="text-[13px]"
                                             style={{ color: tokens.muted }}
                                         >
                                             Included
@@ -448,13 +440,13 @@ const Cart = () => {
                                 {/* Grand Total */}
                                 <div className="flex justify-between items-baseline mb-8">
                                     <span
-                                        className="text-[10px] uppercase tracking-[0.22em] font-medium"
+                                        className="text-[13px] font-medium"
                                         style={{ color: tokens.onSurface }}
                                     >
                                         Total
                                     </span>
                                     <span
-                                        className="text-base uppercase tracking-[0.18em] font-medium"
+                                        className="text-base font-medium"
                                         style={{ color: tokens.onSurface }}
                                     >
                                         {formatCurrency(cart.totalPrice)}
@@ -464,13 +456,13 @@ const Cart = () => {
                                 {/* Primary CTA */}
                                 <button
                                     id="proceed-checkout"
-                                    className="w-full py-4 mb-3 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300"
+                                    className="w-full py-4 mb-3 text-[13px] font-medium transition-all duration-300"
                                     style={{
                                         backgroundColor: tokens.onSurface,
                                         color: tokens.surface,
                                     }}
                                     onMouseEnter={e => {
-                                        e.currentTarget.style.backgroundColor = tokens.primary
+                                        e.currentTarget.style.backgroundColor = 'var(--color-porcelain-dark)'
                                         e.currentTarget.style.color = tokens.onSurface
                                     }}
                                     onMouseLeave={e => {
@@ -485,7 +477,7 @@ const Cart = () => {
                                 {/* Secondary ghost CTA */}
                                 <button
                                     id="continue-shopping"
-                                    className="w-full py-4 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300"
+                                    className="w-full py-4 text-[13px] font-medium transition-all duration-300"
                                     style={{
                                         backgroundColor: 'transparent',
                                         border: `1px solid ${tokens.outlineVariant}`,
@@ -504,7 +496,7 @@ const Cart = () => {
 
                                 {/* Policy footnote */}
                                 <p
-                                    className="mt-6 text-center text-[9px] uppercase tracking-[0.14em] leading-relaxed"
+                                    className="mt-6 text-center text-[13px] leading-relaxed"
                                     style={{ color: tokens.muted }}
                                 >
                                     Free returns within 14 days · Authenticity guaranteed

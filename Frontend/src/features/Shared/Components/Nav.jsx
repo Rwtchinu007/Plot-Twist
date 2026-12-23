@@ -9,8 +9,9 @@ import AccountMenu from './AccountMenu'
 
 const links = [
     { label: 'Shop', to: '/shop' },
+    { label: 'Women', to: '/women' },
+    { label: 'Men', to: '/men' },
     { label: 'New Arrivals', to: '/new-arrivals' },
-    { label: 'Bestsellers', to: '/bestsellers' },
 ]
 
 const iconStyle = 'flex size-9 cursor-pointer items-center justify-center transition-opacity duration-300 hover:opacity-60'
@@ -54,11 +55,11 @@ const Nav = () => {
 
     return (
         <header
-            className={`sticky top-0 z-40 border-b font-sans transition-colors duration-300 ${transparent ? 'border-transparent text-cream' : 'border-obsidian/10 bg-cream text-obsidian'}`}
+            className={`sticky top-0 z-40 border-b font-sans transition-colors duration-300 ${transparent ? 'border-transparent text-porcelain' : 'border-obsidian/10 bg-porcelain text-obsidian'}`}
             onKeyDown={(e) => e.key === 'Escape' && closeAll()}
         >
             {/* Two equal side columns keep the logo in the exact centre */}
-            <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 sm:px-6 lg:h-16 lg:px-10">
+            <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 sm:px-6 lg:h-16">
 
                 {/* Left */}
                 <div>
@@ -72,7 +73,7 @@ const Nav = () => {
                         {menuOpen ? <X size={22} strokeWidth={1.5} /> : <Menu size={22} strokeWidth={1.5} />}
                     </button>
 
-                    <nav aria-label="Main" className="hidden gap-8 text-[13px] font-medium tracking-wide lg:flex xl:gap-10">
+                    <nav aria-label="Main" className="hidden gap-5 whitespace-nowrap text-[13px] font-medium tracking-wide lg:flex xl:gap-8">
                         {links.map(link => (
                             <NavLink key={link.to} to={link.to} className={linkStyle}>{link.label}</NavLink>
                         ))}
@@ -115,7 +116,7 @@ const Nav = () => {
                     >
                         <ShoppingBag size={20} strokeWidth={1.5} />
                         {itemCount > 0 && (
-                            <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-burgundy px-1 text-[10px] font-medium leading-none text-cream">
+                            <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-burgundy px-1 text-[10px] font-medium leading-none text-porcelain">
                                 {itemCount > 99 ? '99+' : itemCount}
                             </span>
                         )}
@@ -132,7 +133,7 @@ const Nav = () => {
 
             {/* Mobile menu */}
             {menuOpen && (
-                <div className="absolute inset-x-0 top-full flex h-[calc(100dvh-3.5rem)] flex-col justify-between overflow-y-auto border-t border-obsidian/10 bg-cream px-4 py-8 sm:px-6 lg:hidden">
+                <div className="absolute inset-x-0 top-full flex h-[calc(100dvh-3.5rem)] flex-col justify-between overflow-y-auto border-t border-obsidian/10 bg-porcelain px-4 py-8 sm:px-6 lg:hidden">
                     <nav aria-label="Mobile" className="flex flex-col items-start gap-6 text-2xl font-medium tracking-tight">
                         {links.map(link => (
                             <NavLink key={link.to} to={link.to} onClick={closeAll} className={linkStyle}>{link.label}</NavLink>
@@ -142,7 +143,7 @@ const Nav = () => {
                     <div className="mt-10 flex flex-col items-start gap-4 border-t border-obsidian/10 pt-6 text-[15px] font-medium">
                         {user ? (
                             <>
-                                <p className="text-obsidian/70">{user.fullname}</p>
+                                <p className="text-obsidian/80">{user.fullname}</p>
                                 {user.role === 'seller' && <Link to="/seller/dashboard" onClick={closeAll}>Seller dashboard</Link>}
                             </>
                         ) : (

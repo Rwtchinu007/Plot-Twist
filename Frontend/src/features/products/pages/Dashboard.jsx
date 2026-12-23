@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useProduct } from '../hooks/useProduct';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
+import { formatPrice } from '../../Shared/formatPrice';
 
 const Dashboard = () => {
     const { handleGetSellerProduct } = useProduct();
@@ -14,15 +15,10 @@ const Dashboard = () => {
 
     return (
         <>
-            {/* Google Fonts */}
-            <link
-                href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
-                rel="stylesheet"
-            />
 
             <div
-                className="min-h-screen selection:bg-[#C9A96E]/30"
-                style={{ backgroundColor: '#fbf9f6', fontFamily: "'Inter', sans-serif" }}
+                className="min-h-screen selection:bg-obsidian/20"
+                style={{ backgroundColor: 'var(--color-porcelain)', fontFamily: 'var(--font-sans)' }}
             >
                 <div className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24">
 
@@ -31,10 +27,10 @@ const Dashboard = () => {
                         <button
                             onClick={() => navigate(-1)}
                             className="text-lg transition-colors duration-200 leading-none"
-                            style={{ color: '#B5ADA3' }}
+                            style={{ color: 'var(--color-ash)' }}
                             aria-label="Go back"
-                            onMouseEnter={e => e.currentTarget.style.color = '#C9A96E'}
-                            onMouseLeave={e => e.currentTarget.style.color = '#B5ADA3'}
+                            onMouseEnter={e => e.currentTarget.style.color = 'var(--color-burgundy)'}
+                            onMouseLeave={e => e.currentTarget.style.color = 'var(--color-ash)'}
                         >
                             ←
                         </button>
@@ -44,30 +40,28 @@ const Dashboard = () => {
                     <div className="pt-10 pb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 overflow-hidden">
                         <div>
                             <h1
-                                className="text-4xl lg:text-5xl font-light leading-tight"
-                                style={{ fontFamily: "'Cormorant Garamond', serif", color: '#1b1c1a' }}
+                                className="text-3xl font-normal leading-tight tracking-[-0.01em] lg:text-[2rem]"
+                                style={{ fontFamily: 'var(--font-display)', color: 'var(--color-obsidian)' }}
                             >
                                 Your Vault
                             </h1>
-                            {/* Gold rule separator */}
-                            <div className="mt-4 w-14 h-px" style={{ backgroundColor: '#C9A96E' }} />
                         </div>
 
                         <button
                             onClick={() => navigate('/seller/create-product')}
-                            className="py-4 px-8 text-[11px] uppercase tracking-[0.3em] font-medium transition-all duration-300 w-full md:w-auto text-center"
+                            className="py-4 px-8 text-[13px] font-medium transition-all duration-300 w-full md:w-auto text-center"
                             style={{
-                                backgroundColor: '#1b1c1a',
-                                color: '#fbf9f6',
-                                fontFamily: "'Inter', sans-serif"
+                                backgroundColor: 'var(--color-obsidian)',
+                                color: 'var(--color-porcelain)',
+                                fontFamily: 'var(--font-sans)'
                             }}
                             onMouseEnter={e => {
-                                e.currentTarget.style.backgroundColor = '#C9A96E';
-                                e.currentTarget.style.color = '#1b1c1a';
+                                e.currentTarget.style.backgroundColor = 'var(--color-porcelain-dark)';
+                                e.currentTarget.style.color = 'var(--color-obsidian)';
                             }}
                             onMouseLeave={e => {
-                                e.currentTarget.style.backgroundColor = '#1b1c1a';
-                                e.currentTarget.style.color = '#fbf9f6';
+                                e.currentTarget.style.backgroundColor = 'var(--color-obsidian)';
+                                e.currentTarget.style.color = 'var(--color-porcelain)';
                             }}
                         >
                             New Listing
@@ -76,7 +70,7 @@ const Dashboard = () => {
 
                     {/* ── Product Grid ── */}
                     {sellerProducts && sellerProducts.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16 pb-24">
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-10 pb-24">
                             {sellerProducts.map(product => {
                                 const imageUrl = product.images && product.images.length > 0
                                     ? product.images[ 0 ].url
@@ -87,38 +81,38 @@ const Dashboard = () => {
                                         onClick={() => { navigate(`/seller/product/${product._id}`) }}
                                         key={product._id} className="group cursor-pointer flex flex-col">
                                         {/* Image Container */}
-                                        <div className="aspect-[4/5] overflow-hidden mb-6" style={{ backgroundColor: '#f5f3f0' }}>
+                                        <div className="aspect-[2/3] overflow-hidden isolate mb-3" style={{ backgroundColor: 'var(--color-porcelain-shade)' }}>
                                             <img
                                                 src={imageUrl}
                                                 alt={product.title}
-                                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                                className="w-full h-full object-cover mix-blend-multiply"
                                             />
                                         </div>
 
                                         {/* Product Details */}
-                                        <div className="flex flex-col gap-2">
+                                        <div className="flex flex-col gap-1">
                                             <div className="flex items-start justify-between gap-4">
                                                 <h3
-                                                    className="text-xl leading-snug transition-colors duration-300 group-hover:text-[#C9A96E]"
-                                                    style={{ fontFamily: "'Cormorant Garamond', serif", color: '#1b1c1a' }}
+                                                    className="text-sm transition-colors duration-300 group-hover:text-burgundy"
+                                                    style={{ color: 'var(--color-obsidian)' }}
                                                 >
                                                     {product.title}
                                                 </h3>
                                             </div>
 
                                             <p
-                                                className="text-[12px] line-clamp-2 leading-relaxed"
-                                                style={{ color: '#7A6E63' }}
+                                                className="text-[13px] line-clamp-1 leading-relaxed"
+                                                style={{ color: 'var(--color-ash)' }}
                                             >
                                                 {product.description}
                                             </p>
 
-                                            <div className="mt-2">
+                                            <div>
                                                 <span
-                                                    className="text-[10px] uppercase tracking-[0.2em] font-medium"
-                                                    style={{ color: '#1b1c1a' }}
+                                                    className="text-sm"
+                                                    style={{ color: 'var(--color-obsidian)' }}
                                                 >
-                                                    {product.price?.currency} {product.price?.amount?.toLocaleString()}
+                                                    {product.price && formatPrice(product.price.amount, product.price.currency)}
                                                 </span>
                                             </div>
                                         </div>
@@ -128,8 +122,8 @@ const Dashboard = () => {
                         </div>
                     ) : (
                         <div className="py-24 text-center flex flex-col items-center">
-                            <span className="text-[10px] uppercase tracking-[0.2em] font-medium mb-4" style={{ color: '#C9A96E' }}>Empty Vault</span>
-                            <p className="max-w-md mx-auto text-lg leading-relaxed" style={{ fontFamily: "'Cormorant Garamond', serif", color: '#7A6E63' }}>
+                            <span className="text-[13px] font-medium mb-4" style={{ color: 'var(--color-obsidian)' }}>Empty Vault</span>
+                            <p className="max-w-md mx-auto text-sm leading-relaxed" style={{ color: 'var(--color-ash)' }}>
                                 You haven't added any curated pieces to your archive yet. Begin by creating a new listing.
                             </p>
                         </div>

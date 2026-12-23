@@ -9,6 +9,8 @@ import ProductDetail from "../features/products/pages/ProductDetail";
 import SellerProductDetails from "../features/products/pages/SellerProductDetails";
 import Cart from "../features/cart/pages/Cart";
 import AppLayout from "./AppLayout";
+import Collections from "../features/products/pages/Collections";
+import Info from "../features/Shared/pages/Info";
 import Wishlist from "../features/products/pages/Wishlist";
 import OrderSuccess from "../features/cart/pages/OrderSuccess";
 
@@ -34,12 +36,28 @@ export const routes = createBrowserRouter([
                 element: <Home />,
             },
             {
+                path: "/women",
+                element: <Home key="women" gender="Women" />,
+            },
+            {
+                path: "/men",
+                element: <Home key="men" gender="Men" />,
+            },
+            {
                 path: "/new-arrivals",
                 element: <Home view="new" />,
             },
             {
                 path: "/bestsellers",
                 element: <Home view="bestsellers" />,
+            },
+            {
+                path: "/collections",
+                element: <Collections />,
+            },
+            {
+                path: "/info/:page",
+                element: <Info />,
             },
             {
                 path: "/wishlist",

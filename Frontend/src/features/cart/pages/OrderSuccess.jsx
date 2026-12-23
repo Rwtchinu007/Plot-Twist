@@ -2,19 +2,19 @@ import React from 'react'
 import { useLocation, Link } from 'react-router'
 
 const tokens = {
-    surface: '#fbf9f6',
-    surfaceLow: '#f5f3f0',
-    surfaceLowest: '#ffffff',
-    surfaceHigh: '#eae8e5',
-    surfaceHighest: '#e4e2df',
-    onSurface: '#1b1c1a',
-    onSurfaceVariant: '#4d463a',
-    secondary: '#7A6E63',
-    muted: '#B5ADA3',
-    primary: '#C9A96E',
-    primaryDark: '#745a27',
-    outlineVariant: '#d0c5b5',
-    outline: '#7f7668',
+    surface: 'var(--color-porcelain)',
+    surfaceLow: 'var(--color-porcelain-light)',
+    surfaceLowest: 'var(--color-porcelain-light)',
+    surfaceHigh: 'var(--color-porcelain-light)',
+    surfaceHighest: 'var(--color-porcelain-dark)',
+    onSurface: 'var(--color-obsidian)',
+    onSurfaceVariant: 'var(--color-ash)',
+    secondary: 'var(--color-ash)',
+    muted: 'var(--color-ash)',
+    primary: 'var(--color-obsidian)',
+    primaryDark: 'var(--color-obsidian)',
+    outlineVariant: 'var(--color-porcelain-dark)',
+    outline: 'var(--color-ash)',
 }
 
 const OrderSuccess = () => {
@@ -25,13 +25,9 @@ const OrderSuccess = () => {
 
     return (
         <>
-            <link
-                href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
-                rel="stylesheet"
-            />
             <div 
-                className="min-h-screen pb-24 selection:bg-[#C9A96E]/30"
-                style={{ backgroundColor: tokens.surface, fontFamily: "'Inter', sans-serif" }}
+                className="min-h-screen pb-24 selection:bg-obsidian/20"
+                style={{ backgroundColor: tokens.surface, fontFamily: 'var(--font-sans)' }}
             >
                 <main className="pt-12 lg:pt-20 px-6 md:px-12 lg:px-24 max-w-7xl mx-auto">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
@@ -40,28 +36,28 @@ const OrderSuccess = () => {
                         <div className="lg:col-span-7 space-y-12">
                             <section className="space-y-6">
                                 <span 
-                                    className="uppercase tracking-[0.2em] text-[10px]"
+                                    className=" text-[10px]"
                                     style={{ color: tokens.secondary }}
                                 >
                                     TRANSACTION COMPLETE
                                 </span>
                                 <h1 
-                                    className="text-5xl md:text-7xl leading-tight font-light tracking-tight"
-                                    style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
+                                    className="text-4xl md:text-5xl leading-tight tracking-[-0.01em]"
+                                    style={{ fontFamily: 'var(--font-display)', color: tokens.onSurface }}
                                 >
                                     A piece of our <br/>
                                     <i className="italic">Atelier</i> is yours.
                                 </h1>
                                 <div className="space-y-2 mt-6">
                                     <p 
-                                        className="text-sm uppercase tracking-widest"
+                                        className="text-sm tracking-widest"
                                         style={{ color: tokens.outline }}
                                     >
                                         Order Reference
                                     </p>
                                     <p 
                                         className="text-2xl"
-                                        style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.primaryDark }}
+                                        style={{ fontFamily: 'var(--font-display)', color: tokens.primaryDark }}
                                     >
                                         #{orderId}
                                     </p>
@@ -74,7 +70,7 @@ const OrderSuccess = () => {
                             >
                                 <h3 
                                     className="text-xl pb-4"
-                                    style={{ fontFamily: "'Cormorant Garamond', serif", borderBottom: `1px solid ${tokens.outlineVariant}` }}
+                                    style={{ fontFamily: 'var(--font-display)', borderBottom: `1px solid ${tokens.outlineVariant}` }}
                                 >
                                     Order Summary
                                 </h3>
@@ -93,12 +89,12 @@ const OrderSuccess = () => {
                                     <div className="flex-grow space-y-1">
                                         <h4 
                                             className="text-lg"
-                                            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                                            style={{ fontFamily: 'var(--font-display)' }}
                                         >
                                             Architectural Wool Overcoat
                                         </h4>
                                         <p 
-                                            className="text-sm uppercase tracking-tighter"
+                                            className="text-sm tracking-tighter"
                                             style={{ color: tokens.outline }}
                                         >
                                             Camel / Large
@@ -112,14 +108,14 @@ const OrderSuccess = () => {
                                     style={{ borderTop: `1px solid ${tokens.outlineVariant}` }}
                                 >
                                     <div 
-                                        className="flex justify-between text-sm uppercase tracking-widest"
+                                        className="flex justify-between text-sm tracking-widest"
                                         style={{ color: tokens.secondary }}
                                     >
                                         <span>Subtotal</span>
                                         <span>$1,450.00</span>
                                     </div>
                                     <div 
-                                        className="flex justify-between text-sm uppercase tracking-widest"
+                                        className="flex justify-between text-sm tracking-widest"
                                         style={{ color: tokens.secondary }}
                                     >
                                         <span>Shipping</span>
@@ -127,7 +123,7 @@ const OrderSuccess = () => {
                                     </div>
                                     <div 
                                         className="flex justify-between text-lg pt-2"
-                                        style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                                        style={{ fontFamily: 'var(--font-display)' }}
                                     >
                                         <span>Total</span>
                                         <span style={{ color: tokens.primaryDark }}>$1,450.00</span>
@@ -142,7 +138,7 @@ const OrderSuccess = () => {
                                 <div className="space-y-4">
                                     <h3 
                                         className="text-xl italic"
-                                        style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                                        style={{ fontFamily: 'var(--font-display)' }}
                                     >
                                         Arrival Estimate
                                     </h3>
@@ -157,12 +153,12 @@ const OrderSuccess = () => {
                                 <div className="space-y-4">
                                     <h3 
                                         className="text-xl italic"
-                                        style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                                        style={{ fontFamily: 'var(--font-display)' }}
                                     >
                                         Shipping Address
                                     </h3>
                                     <p 
-                                        className="leading-relaxed uppercase tracking-tighter text-sm"
+                                        className="leading-relaxed tracking-tighter text-sm"
                                         style={{ color: tokens.onSurfaceVariant }}
                                     >
                                         Julianne V. Sterling<br/>
@@ -175,10 +171,10 @@ const OrderSuccess = () => {
                                     {/* Primary CTA */}
                                     <Link 
                                         to="/orders" 
-                                        className="py-5 px-8 text-center text-xs uppercase tracking-[0.2em] transition-all duration-300"
+                                        className="py-5 px-8 text-center text-xs transition-all duration-300"
                                         style={{
                                             backgroundColor: tokens.primaryDark,
-                                            color: '#ffffff',
+                                            color: 'var(--color-porcelain-light)',
                                         }}
                                         onMouseEnter={e => {
                                             e.currentTarget.style.opacity = '0.9'
@@ -193,7 +189,7 @@ const OrderSuccess = () => {
                                     {/* Secondary CTA */}
                                     <Link 
                                         to="/" 
-                                        className="py-5 px-8 text-center text-xs uppercase tracking-[0.2em] transition-all duration-300"
+                                        className="py-5 px-8 text-center text-xs transition-all duration-300"
                                         style={{
                                             backgroundColor: 'transparent',
                                             border: `1px solid ${tokens.outline}`,
@@ -216,7 +212,7 @@ const OrderSuccess = () => {
                                 style={{ borderTop: `1px solid ${tokens.outlineVariant}40` }}
                             >
                                 <p 
-                                    className="text-[10px] uppercase tracking-widest leading-loose"
+                                    className="text-[10px] tracking-widest leading-loose"
                                     style={{ color: tokens.outline }}
                                 >
                                     A confirmation email has been dispatched. For bespoke alterations or inquiries, please contact our private concierge.

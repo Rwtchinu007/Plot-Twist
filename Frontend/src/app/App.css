@@ -1,26 +1,37 @@
 @import "tailwindcss";
 
-/* Plot Twist brand colours. Use them as bg-cream, text-obsidian, border-burgundy, etc. */
 @theme {
-    --font-sans: "Inter", sans-serif;
-    --font-tight: "Inter Tight", sans-serif;   /* hero headline, line 1 */
-    --font-display: "Instrument Serif", serif; /* hero headline, line 2 */
+    /* The site fonts */
+    --font-sans: "Geist", sans-serif;         /* text, buttons, prices */
+    --font-display: "Newsreader", serif;      /* headings */
+    --font-mono: "Geist Mono", monospace;     /* small footer labels, matches Geist */
 
     /* Hero entrance animations */
     --animate-photo-in: photo-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-    --animate-line-up: line-up 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-line-in: line-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
     --animate-fade-in: fade-in 0.8s ease-out both;
-    --color-obsidian: #262628; /* primary: text, buttons */
-    --color-cream: #fff6ee;    /* secondary: backgrounds, text on dark */
-    --color-burgundy: #800020; /* accent: links, checked boxes, errors only */
+
+    /* Brand colours. Use them as bg-porcelain, text-obsidian, border-porcelain-dark, etc. */
+    --color-porcelain: #f1ede1;       /* page backgrounds, text on dark */
+    --color-porcelain-light: #faf8f2; /* cards, image placeholders */
+    --color-porcelain-shade: #e4dfd1; /* behind product photos */
+    --color-porcelain-dark: #cdc6b4;  /* borders, dividers, button hover */
+    --color-obsidian: #262628;   /* the black: text, buttons */
+    --color-ash: #4a4843;        /* softer secondary text */
+    --color-burgundy: #800020;   /* accent: links, checked boxes, errors only */
+}
+
+body {
+    background-color: var(--color-porcelain);
+    color: var(--color-obsidian);
 }
 
 @keyframes photo-in {
     from { opacity: 0; transform: scale(1.05); }
 }
 
-@keyframes line-up {
-    from { transform: translateY(110%); }
+@keyframes line-in {
+    from { opacity: 0; transform: translateY(0.3em); }
 }
 
 @keyframes fade-in {

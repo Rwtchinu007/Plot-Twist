@@ -16,7 +16,7 @@ const SearchBar = ({ className = '', autoFocus = false, onSearch }) => {
         <form
             role="search"
             onSubmit={handleSubmit}
-            className={`flex items-center gap-2.5 border-b border-current/30 transition-colors focus-within:border-current ${className}`}
+            className={`flex items-center gap-2.5 border-b border-current/30 transition-[border-color] focus-within:border-current ${className}`}
         >
             <button type="submit" aria-label="Search" className="cursor-pointer">
                 <Search size={18} strokeWidth={1.5} />
@@ -27,7 +27,7 @@ const SearchBar = ({ className = '', autoFocus = false, onSearch }) => {
                 aria-label="Search products"
                 placeholder="Search"
                 autoFocus={autoFocus}
-                className="h-9 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-current/75 lg:text-[13px]"
+                className="h-9 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-inherit placeholder:opacity-75 lg:text-[13px]"
             />
         </form>
     )

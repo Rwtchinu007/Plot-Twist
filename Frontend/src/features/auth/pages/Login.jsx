@@ -74,7 +74,7 @@ const Login = () => {
 
                 <button
                     type="submit" disabled={loading}
-                    className="h-11 cursor-pointer rounded-lg bg-obsidian text-sm font-semibold text-cream hover:bg-obsidian/85 disabled:opacity-60"
+                    className="h-11 cursor-pointer rounded-lg bg-obsidian text-sm font-semibold text-porcelain hover:bg-obsidian/85 disabled:opacity-60"
                 >
                     {loading ? 'Signing in...' : 'Sign in'}
                 </button>
