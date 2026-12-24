@@ -7,7 +7,7 @@ const serif = { fontFamily: 'var(--font-display)' }
 // Shared design for the login and register pages.
 // Mobile and tablet: logo and form only. Laptop and up (lg): photo on the left, form on the right.
 // "roomy" adds space between sections, so the shorter login form fills the card like register does.
-const AuthLayout = ({ image, title, subtitle, switchText, switchLabel, switchTo, roomy, children }) => {
+const AuthLayout = ({ image, title, subtitle, switchText, switchLabel, switchTo, roomy, hideGoogle, children }) => {
     return (
         <div
             className="min-h-screen bg-porcelain text-obsidian sm:flex sm:items-center sm:justify-center sm:bg-obsidian sm:p-10 lg:p-12"
@@ -50,13 +50,17 @@ const AuthLayout = ({ image, title, subtitle, switchText, switchLabel, switchTo,
 
                     {children}
 
-                    <div className={`my-4 flex items-center gap-4 text-xs text-obsidian/80 ${roomy ? 'lg:my-8' : ''}`}>
-                        <span className="h-px flex-1 bg-obsidian/15" />
-                        or continue with
-                        <span className="h-px flex-1 bg-obsidian/15" />
-                    </div>
+                    {!hideGoogle && (
+                        <>
+                            <div className={`my-4 flex items-center gap-4 text-xs text-obsidian/80 ${roomy ? 'lg:my-8' : ''}`}>
+                                <span className="h-px flex-1 bg-obsidian/15" />
+                                or continue with
+                                <span className="h-px flex-1 bg-obsidian/15" />
+                            </div>
 
-                    <ContinueWithGoogle />
+                            <ContinueWithGoogle />
+                        </>
+                    )}
 
                     {/* mt-auto keeps this at the bottom of the card on both pages */}
                     <footer className="mt-auto pt-6 text-center text-obsidian/80">
@@ -67,7 +71,9 @@ const AuthLayout = ({ image, title, subtitle, switchText, switchLabel, switchTo,
                             </Link>
                         </p>
                         <p className="mt-2 text-xs">
-                            By continuing, you agree to our Terms &amp; Conditions and Privacy Policy.
+                            By continuing, you agree to our{' '}
+                            <Link to="/info/terms" className="underline underline-offset-2">Terms and Conditions</Link> and{' '}
+                            <Link to="/info/privacy" className="underline underline-offset-2">Privacy Policy</Link>.
                         </p>
                     </footer>
                 </div>

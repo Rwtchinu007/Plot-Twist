@@ -20,13 +20,23 @@ export const getCart = async () => {
     return response.data
 }
 
-export const incrementCartItemApi = async ({ productId, variantId }) => {
+export const incrementCartItem = async ({ productId, variantId }) => {
     const response = await cartApiInstance.patch(`/quantity/increment/${productId}/${variantId}`)
     return response.data
 }
 
-export const createCartOrder = async () => {
-    const response = await cartApiInstance.post("/payment/create/order")
+export const decrementCartItem = async ({ productId, variantId }) => {
+    const response = await cartApiInstance.patch(`/quantity/decrement/${productId}/${variantId}`)
+    return response.data
+}
+
+export const removeCartItem = async ({ productId, variantId }) => {
+    const response = await cartApiInstance.delete(`/items/${productId}/${variantId}`)
+    return response.data
+}
+
+export const createCartOrder = async (addressId) => {
+    const response = await cartApiInstance.post("/payment/create/order", { addressId })
     return response.data
 }
 

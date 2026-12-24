@@ -64,6 +64,8 @@ const productSchema = new mongoose.Schema({
     ]
 }, { timestamps: true })
 
+productSchema.index({ seller: 1 })
+
 
 const productModel = mongoose.model('product', productSchema);
 

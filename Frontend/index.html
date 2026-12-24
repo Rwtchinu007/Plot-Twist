@@ -4,8 +4,19 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://ik.imagekit.io" />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@300..600&family=Geist+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap" rel="stylesheet" />
     <title>Plot Twist | Dress Against the Script</title>
+    <script>
+      // Starts the two big downloads of the home page before the app code arrives
+      if (location.pathname === '/') {
+        const preload = (attributes) => document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', ...attributes }))
+        preload({ as: 'image', fetchPriority: 'high', imageSrcset: '/hero_campaign-960.webp 960w, /hero_campaign-1400.webp 1400w, /hero_campaign-2000.webp 2000w', imageSizes: '(min-width: 768px) 100vw, 190vw' })
+        preload({ as: 'fetch', crossOrigin: 'use-credentials', href: '/api/products/' })
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

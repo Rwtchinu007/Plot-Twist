@@ -16,7 +16,9 @@ const CollectionBanners = () => {
                         className="group relative block aspect-[6/5] overflow-hidden text-porcelain"
                     >
                         <img
-                            src={collection.image}
+                            src={`${collection.image}-1350.webp`}
+                            srcSet={`${collection.image}-700.webp 700w, ${collection.image}-1350.webp 1350w`}
+                            sizes="(min-width: 768px) 50vw, 100vw"
                             alt={collection.alt}
                             loading="lazy"
                             className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03] motion-reduce:transition-none"

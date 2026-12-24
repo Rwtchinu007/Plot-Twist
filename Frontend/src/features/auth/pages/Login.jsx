@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../hook/useAuth'
 import AuthLayout from '../components/AuthLayout'
 import AuthField from '../components/AuthField'
@@ -7,6 +7,7 @@ import AuthField from '../components/AuthField'
 const Login = () => {
     const { handleLogin } = useAuth()
     const navigate = useNavigate()
+    const notice = useLocation().state?.notice // e.g. after a password reset
 
     const [ formData, setFormData ] = useState({ email: '', password: '', remember: false })
     const [ message, setMessage ] = useState('')
@@ -23,8 +24,8 @@ const Login = () => {
         setLoading(true)
 
         try {
-            const user = await handleLogin(formData)
-            navigate(user.role === 'seller' ? '/seller/dashboard' : '/')
+            await handleLogin(formData)
+            navigate('/')
         } catch (error) {
             setMessage(error.response?.data?.message || 'Could not sign in. Please try again.')
             setLoading(false)
@@ -33,7 +34,7 @@ const Login = () => {
 
     return (
         <AuthLayout
-            image="/auth_login.jpg"
+            image="/auth_login.webp"
             title="Welcome back."
             subtitle="Sign in to pick up where you left off."
             switchText="New to Plot Twist?"
@@ -61,15 +62,10 @@ const Login = () => {
                         />
                         Remember me
                     </label>
-                    <button
-                        type="button"
-                        onClick={() => setMessage('Password reset is not available yet.')}
-                        className="cursor-pointer underline underline-offset-4"
-                    >
-                        Forgot password?
-                    </button>
+                    <Link to="/forgot-password" state={{ email: formData.email }} className="underline underline-offset-4">Forgot password?</Link>
                 </div>
 
+                {notice && !message && <p role="status" className="text-sm text-moss lg:-my-3">{notice}</p>}
                 {message && <p role="alert" className="text-sm text-burgundy lg:-my-3">{message}</p>}
 
                 <button

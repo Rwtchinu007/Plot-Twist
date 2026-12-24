@@ -1,137 +1,112 @@
-import React, { useEffect } from 'react';
-import { useProduct } from '../hooks/useProduct';
-import { useSelector } from 'react-redux';
-import { useNavigate } from 'react-router';
-import { formatPrice } from '../../Shared/formatPrice';
+import { useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { Link } from 'react-router'
+import { Plus, Search } from 'lucide-react'
+import { useProduct } from '../hooks/useProduct'
+import { getStockSummary } from '../inventory'
+import { primaryButton, secondaryButton } from '../../Shared/styles'
+import SellerProductCard from '../components/SellerProductCard'
+
+const views = [
+    { name: 'all', label: 'All pieces', matches: () => true },
+    { name: 'low', label: 'Running low', matches: ({ low }) => low > 0 },
+    { name: 'out', label: 'Sold-out sizes', matches: ({ out }) => out > 0 },
+    { name: 'empty', label: 'No sizes yet', matches: ({ sizes }) => sizes === 0 },
+]
 
 const Dashboard = () => {
-    const { handleGetSellerProduct } = useProduct();
-    const sellerProducts = useSelector(state => state.product.sellerProducts);
-    const navigate = useNavigate();
+    const { handleGetSellerProduct } = useProduct()
+    const products = useSelector(state => state.product.sellerProducts)
+    const [ status, setStatus ] = useState('loading') // 'loading', 'ready' or 'failed'
+    const [ view, setView ] = useState('all')
+    const [ search, setSearch ] = useState('')
 
-    useEffect(() => {
-        handleGetSellerProduct();
-    }, []);
+    const load = () => handleGetSellerProduct()
+        .then(() => setStatus('ready'))
+        .catch(() => setStatus('failed'))
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    useEffect(() => { load() }, [])
+
+    // MongoDB ids start with the creation time, so the biggest id is the newest product
+    const items = [ ...products ]
+        .sort((a, b) => b._id.localeCompare(a._id))
+        .map(product => ({ product, summary: getStockSummary(product) }))
+    const total = items.reduce((sum, { summary }) => sum + summary.total, 0)
+
+    // Views with nothing in them are hidden, except the one that is open
+    const tabs = views
+        .map(tab => ({ ...tab, count: items.filter(({ summary }) => tab.matches(summary)).length }))
+        .filter(tab => tab.name === 'all' || tab.name === view || tab.count > 0)
+    const activeView = views.find(({ name }) => name === view)
+    const shown = items.filter(({ product, summary }) =>
+        activeView.matches(summary) && product.title.toLowerCase().includes(search.trim().toLowerCase()))
+
+    // Shows the saved list right away when coming back, while a fresh one loads
+    const isReady = status === 'ready' || products.length > 0
 
     return (
-        <>
-
-            <div
-                className="min-h-screen selection:bg-obsidian/20"
-                style={{ backgroundColor: 'var(--color-porcelain)', fontFamily: 'var(--font-sans)' }}
-            >
-                <div className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24">
-
-                    {/* ── Top Bar ── */}
-                    <div className="pt-10 pb-0 flex items-center gap-5">
-                        <button
-                            onClick={() => navigate(-1)}
-                            className="text-lg transition-colors duration-200 leading-none"
-                            style={{ color: 'var(--color-ash)' }}
-                            aria-label="Go back"
-                            onMouseEnter={e => e.currentTarget.style.color = 'var(--color-burgundy)'}
-                            onMouseLeave={e => e.currentTarget.style.color = 'var(--color-ash)'}
-                        >
-                            ←
-                        </button>
+        <main className="min-h-screen bg-porcelain font-sans text-obsidian">
+            <div className="px-4 pb-16 pt-8 sm:px-6 lg:pb-24 lg:pt-12">
+                <header className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+                    <div>
+                        <h1 className="font-display text-3xl leading-tight tracking-[-0.01em] lg:text-4xl">Your pieces</h1>
+                        {products.length > 0 && <p className="mt-1.5 text-sm text-ash">{products.length} {products.length === 1 ? 'piece' : 'pieces'}, {total.toLocaleString('en-IN')} in stock</p>}
                     </div>
+                    <Link to="/seller/create-product" className={primaryButton}><Plus size={16} strokeWidth={1.5} /> New listing</Link>
+                </header>
 
-                    {/* ── Page Header ── */}
-                    <div className="pt-10 pb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 overflow-hidden">
-                        <div>
-                            <h1
-                                className="text-3xl font-normal leading-tight tracking-[-0.01em] lg:text-[2rem]"
-                                style={{ fontFamily: 'var(--font-display)', color: 'var(--color-obsidian)' }}
-                            >
-                                Your Vault
-                            </h1>
-                        </div>
-
-                        <button
-                            onClick={() => navigate('/seller/create-product')}
-                            className="py-4 px-8 text-[13px] font-medium transition-all duration-300 w-full md:w-auto text-center"
-                            style={{
-                                backgroundColor: 'var(--color-obsidian)',
-                                color: 'var(--color-porcelain)',
-                                fontFamily: 'var(--font-sans)'
-                            }}
-                            onMouseEnter={e => {
-                                e.currentTarget.style.backgroundColor = 'var(--color-porcelain-dark)';
-                                e.currentTarget.style.color = 'var(--color-obsidian)';
-                            }}
-                            onMouseLeave={e => {
-                                e.currentTarget.style.backgroundColor = 'var(--color-obsidian)';
-                                e.currentTarget.style.color = 'var(--color-porcelain)';
-                            }}
-                        >
-                            New Listing
-                        </button>
-                    </div>
-
-                    {/* ── Product Grid ── */}
-                    {sellerProducts && sellerProducts.length > 0 ? (
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-2 gap-y-10 pb-24">
-                            {sellerProducts.map(product => {
-                                const imageUrl = product.images && product.images.length > 0
-                                    ? product.images[ 0 ].url
-                                    : '/editorial_warm.png'; // Fallback to our warm editorial
-
-                                return (
-                                    <div
-                                        onClick={() => { navigate(`/seller/product/${product._id}`) }}
-                                        key={product._id} className="group cursor-pointer flex flex-col">
-                                        {/* Image Container */}
-                                        <div className="aspect-[2/3] overflow-hidden isolate mb-3" style={{ backgroundColor: 'var(--color-porcelain-shade)' }}>
-                                            <img
-                                                src={imageUrl}
-                                                alt={product.title}
-                                                className="w-full h-full object-cover mix-blend-multiply"
-                                            />
-                                        </div>
-
-                                        {/* Product Details */}
-                                        <div className="flex flex-col gap-1">
-                                            <div className="flex items-start justify-between gap-4">
-                                                <h3
-                                                    className="text-sm transition-colors duration-300 group-hover:text-burgundy"
-                                                    style={{ color: 'var(--color-obsidian)' }}
-                                                >
-                                                    {product.title}
-                                                </h3>
-                                            </div>
-
-                                            <p
-                                                className="text-[13px] line-clamp-1 leading-relaxed"
-                                                style={{ color: 'var(--color-ash)' }}
-                                            >
-                                                {product.description}
-                                            </p>
-
-                                            <div>
-                                                <span
-                                                    className="text-sm"
-                                                    style={{ color: 'var(--color-obsidian)' }}
-                                                >
-                                                    {product.price && formatPrice(product.price.amount, product.price.currency)}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                {!isReady ? (
+                    status === 'failed' ? (
+                        <div role="alert" className="py-20 text-center">
+                            <p className="font-display text-2xl tracking-[-0.01em]">Something went wrong.</p>
+                            <p className="mt-3 text-sm text-ash">Your pieces could not be loaded. Check your connection and try again.</p>
+                            <button type="button" onClick={() => { setStatus('loading'); load() }} className={`${secondaryButton} mt-7`}>Try again</button>
                         </div>
                     ) : (
-                        <div className="py-24 text-center flex flex-col items-center">
-                            <span className="text-[13px] font-medium mb-4" style={{ color: 'var(--color-obsidian)' }}>Empty Vault</span>
-                            <p className="max-w-md mx-auto text-sm leading-relaxed" style={{ color: 'var(--color-ash)' }}>
-                                You haven't added any curated pieces to your archive yet. Begin by creating a new listing.
-                            </p>
+                        <div aria-busy="true" aria-label="Loading your pieces" className="grid grid-cols-2 gap-x-2 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+                            {[ 1, 2, 3, 4 ].map(card => <div key={card} className="aspect-[2/3] bg-porcelain-shade motion-safe:animate-pulse" />)}
                         </div>
-                    )}
-                </div>
-            </div>
-        </>
-    );
-};
+                    )
+                ) : products.length === 0 ? (
+                    <div className="py-20 text-center">
+                        <p className="font-display text-2xl tracking-[-0.01em]">Nothing listed yet.</p>
+                        <p className="mt-2 text-sm text-ash">List a piece and it shows up here and in the shop.</p>
+                    </div>
+                ) : (
+                    <>
+                        <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-center md:justify-between lg:mb-10">
+                            <div role="group" aria-label="Filter by stock" className="-mx-4 flex gap-6 overflow-x-auto px-4 text-[13px] [scrollbar-width:none] sm:-mx-6 sm:px-6 md:mx-0 md:px-0">
+                                {tabs.map(tab => (
+                                    <button
+                                        key={tab.name}
+                                        type="button"
+                                        aria-pressed={view === tab.name}
+                                        onClick={() => setView(tab.name)}
+                                        className={`shrink-0 cursor-pointer border-b py-2 transition-colors duration-300 ${view === tab.name ? 'border-obsidian font-medium' : 'border-transparent text-ash hover:text-obsidian'}`}
+                                    >
+                                        {tab.label} <span className="ml-0.5 tabular-nums text-ash">{tab.count}</span>
+                                    </button>
+                                ))}
+                            </div>
+                            <label className="flex h-11 items-center gap-2.5 border-b border-obsidian/25 transition-colors focus-within:border-obsidian md:w-60">
+                                <Search size={16} strokeWidth={1.5} className="shrink-0" />
+                                <input type="search" aria-label="Search your pieces" placeholder="Search your pieces" value={search} onChange={(e) => setSearch(e.target.value)} className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-ash/70 sm:text-[13px]" />
+                            </label>
+                        </div>
 
-export default Dashboard;
+                        {shown.length > 0 ? (
+                            <div className="grid grid-cols-2 gap-x-2 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+                                {shown.map(({ product }) => <SellerProductCard key={product._id} product={product} />)}
+                            </div>
+                        ) : (
+                            <p role="status" className="py-20 text-center text-sm text-ash">{search ? `Nothing matches “${search}”.` : 'Nothing here right now.'}</p>
+                        )}
+                    </>
+                )}
+            </div>
+        </main>
+    )
+}
+
+export default Dashboard

@@ -5,10 +5,14 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [ react(), tailwindcss() ],
+  test: {
+    include: [ 'src/**/*.test.{js,jsx}' ],
+    environment: 'jsdom',
+  },
   server: {
     proxy: {
       "/api": {
-        target: "http://localhost:3000",
+        target: process.env.API_URL || "http://localhost:3000",
         changeOrigin: true,
         secure: false,
       }

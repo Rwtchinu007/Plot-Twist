@@ -1,412 +1,88 @@
-import React, { useEffect, useState } from 'react'
-import { useProduct } from '../hooks/useProduct';
-import { useParams } from 'react-router';
-import { formatPrice } from '../../Shared/formatPrice';
+import { useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { Link, Navigate, useParams } from 'react-router'
+import { Eye, Pencil, Trash2 } from 'lucide-react'
+import { useProduct } from '../hooks/useProduct'
+import { formatPrice } from '../../Shared/formatPrice'
+import LoadState from '../../account/components/LoadState'
+import EmptyState from '../../account/components/EmptyState'
+import { thumbnail } from '../photos'
+import ProductEditor from '../components/ProductEditor'
+import DeleteProduct from '../components/DeleteProduct'
+import InventoryManager from '../components/inventory/InventoryManager'
 
-// Helper icons
-const PlusIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>;
-const TrashIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>;
+const actionStyle = 'flex cursor-pointer items-center gap-2 py-1 transition-colors hover:text-burgundy'
 
 const SellerProductDetails = () => {
-  const [ product, setProduct ] = useState(null);
-  const [ localVariants, setLocalVariants ] = useState([]);
-  const [ isAddingVariant, setIsAddingVariant ] = useState(false);
-  const [ loading, setLoading ] = useState(true);
+    const { productId } = useParams()
+    const user = useSelector(state => state.auth.user)
+    const { handleGetProductById, handleUpdateProduct, handleDeleteProduct } = useProduct()
+    const [ dialog, setDialog ] = useState(null) // 'edit' or 'delete'
+    const [ isDeleted, setIsDeleted ] = useState(false)
+    const [ product, setProduct ] = useState(null)
+    const [ error, setError ] = useState(null) // 'missing' or 'failed'
+    const [ attempt, setAttempt ] = useState(1)
 
-  // UI state for inputs to maintain focus
-  const [ attributeInputs, setAttributeInputs ] = useState([ { key: '', value: '' } ]);
+    useEffect(() => {
+        let isCurrent = true // ignore a slow answer if another product was opened meanwhile
+        handleGetProductById(productId)
+            .then(data => { if (isCurrent) { setProduct(data); setError(null) } })
+            .catch(error => { if (isCurrent) setError([ 400, 404 ].includes(error.response?.status) ? 'missing' : 'failed') })
+        return () => { isCurrent = false }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [ productId, attempt ])
 
-  // New variant state
-  const [ newVariant, setNewVariant ] = useState({
-    images: [],
-    stock: 0,
-    attributes: {}, // Strictly an object
-    price: { amount: '', currency: 'INR' }
-  });
-
-  const { productId } = useParams();
-  const { handleGetProductById, handleAddProductVariant } = useProduct();
-
-  async function fetchProductDetails() {
-    setLoading(true);
-    try {
-      const data = await handleGetProductById(productId);
-      const prod = data?.product || data;
-      setProduct(prod);
-      // Initialize variants locally
-      if (prod?.variants) {
-        setLocalVariants(prod.variants);
-      }
-    } catch (error) {
-      console.error("Failed to fetch product details", error);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    fetchProductDetails();
-  }, [ productId ]);
-
-  // Handlers for modifying existing variant stock natively
-  const handleStockChange = (index, newStock) => {
-    const updatedVariants = [ ...localVariants ];
-    updatedVariants[ index ] = { ...updatedVariants[ index ], stock: Number(newStock) };
-    setLocalVariants(updatedVariants);
-  };
-
-  // Handlers for New Variant Form
-  const handleAddNewVariant = async () => {
-    // Validate required at least one attribute to be filled
-    const hasValidAttribute = attributeInputs.some(attr => attr.key.trim() && attr.value.trim());
-    if (!hasValidAttribute) {
-      alert("At least one valid attribute is required.");
-      return;
+    const handleSave = async (changes) => {
+        setProduct(await handleUpdateProduct(productId, changes))
+        setDialog(null)
     }
 
-    // Maps preview URL so the variant list can display the image locally
-    const cleanImages = newVariant.images.map(img => ({ url: img.previewUrl, file: img.file }));
-
-    // Attributes is already an object in newVariant, just use it safely
-    const cleanAttributes = { ...newVariant.attributes };
-
-    const variantToSave = {
-      images: cleanImages,
-      stock: Number(newVariant.stock),
-      attributes: cleanAttributes,
-      price: newVariant.price.amount
-        ? Number(newVariant.price.amount)
-        : undefined // price is optional
-    };
-
-    setLocalVariants([ ...localVariants, variantToSave ]);
-    setIsAddingVariant(false);
-
-    await handleAddProductVariant(productId, variantToSave)
-
-    // Reset form
-    // Note: should ideally revoke old object URLs as well to prevent memory leaks if it were a long-lived SPA
-    setAttributeInputs([ { key: '', value: '' } ]);
-    setNewVariant({
-      images: [],
-      stock: 0,
-      attributes: {},
-      price: { amount: '', currency: 'INR' }
-    });
-  };
-
-  const handleAddAttribute = () => {
-    setAttributeInputs(prev => [ ...prev, { key: '', value: '' } ]);
-  };
-
-  const handleAttributeChange = (index, field, value) => {
-    const updatedInputs = [ ...attributeInputs ];
-    updatedInputs[ index ][ field ] = value;
-    setAttributeInputs(updatedInputs);
-
-    // Synchronize to object format
-    const newAttrsObj = {};
-    updatedInputs.forEach(attr => {
-      if (attr.key.trim() !== '') {
-        newAttrsObj[ attr.key.trim() ] = attr.value;
-      }
-    });
-    setNewVariant(prev => ({ ...prev, attributes: newAttrsObj }));
-  };
-
-  const handleRemoveAttribute = (index) => {
-    const updatedInputs = attributeInputs.filter((_, i) => i !== index);
-    setAttributeInputs(updatedInputs);
-
-    // Synchronize to object format
-    const newAttrsObj = {};
-    updatedInputs.forEach(attr => {
-      if (attr.key.trim() !== '') {
-        newAttrsObj[ attr.key.trim() ] = attr.value;
-      }
-    });
-    setNewVariant(prev => ({ ...prev, attributes: newAttrsObj }));
-  };
-
-  const handleImageUpload = (e) => {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
-
-    const availableSlots = 7 - newVariant.images.length;
-    const filesToAdd = files.slice(0, availableSlots);
-
-    if (files.length > availableSlots) {
-      alert(`You can only upload up to 7 images. ${filesToAdd.length} added.`);
+    const handleDelete = async () => {
+        await handleDeleteProduct(productId)
+        setIsDeleted(true)
     }
 
-    const newImageObjects = filesToAdd.map(file => ({
-      file,
-      previewUrl: URL.createObjectURL(file)
-    }));
+    // Leaves the inventory first, so it can't ask about unsaved changes of a deleted product
+    if (isDeleted) return <Navigate to="/seller/dashboard" replace />
 
-    setNewVariant(prev => ({
-      ...prev,
-      images: [ ...prev.images, ...newImageObjects ]
-    }));
+    const isReady = product?._id === productId
+    // The server refuses changes to other sellers' products, so don't offer them
+    const isMissing = error === 'missing' || (isReady && product.seller !== user.id)
 
-    // Clear the input so identical files can be selected again if needed
-    e.target.value = '';
-  };
+    return (
+        <main className="mx-auto min-h-[75vh] max-w-6xl px-4 pb-16 pt-8 font-sans text-obsidian sm:px-6 lg:pt-12">
+            <Link to="/seller/dashboard" className="text-[13px] text-ash underline underline-offset-4 hover:text-burgundy">All my products</Link>
 
-  const handleRemoveImage = (index) => {
-    const imageToRemove = newVariant.images[ index ];
-    if (imageToRemove?.previewUrl) {
-      URL.revokeObjectURL(imageToRemove.previewUrl);
-    }
-    const updatedImages = newVariant.images.filter((_, i) => i !== index);
-    setNewVariant(prev => ({ ...prev, images: updatedImages }));
-  };
-
-  if (loading) {
-    return <div className="min-h-screen bg-porcelain flex items-center justify-center text-obsidian font-display">Loading gallery...</div>;
-  }
-
-  if (!product) {
-    return <div className="min-h-screen bg-porcelain flex items-center justify-center text-obsidian font-display">Product Not Found</div>;
-  }
-
-  return (
-    <div className="min-h-screen bg-porcelain text-obsidian font-sans pb-24">
-      {/* Top Banner / Header */}
-      <header className="sticky top-14 lg:top-16 z-10 bg-porcelain/80 backdrop-blur-md px-6 py-4 flex items-center justify-between">
-        <h1 className="font-display text-xl">{product.title?.substring(0, 20)}{product.title?.length > 20 ? '...' : ''}</h1>
-      </header>
-
-      <main className="max-w-6xl mx-auto px-4 md:px-8 mt-8">
-
-        {/* Base Product Info */}
-        <section className="flex flex-col md:flex-row gap-8 mb-16">
-          <div className="w-full md:w-1/2">
-            {/* Gallery placeholder */}
-            <div className="w-full aspect-[4/5] bg-porcelain-light overflow-hidden">
-              {product.images && product.images.length > 0 ? (
-                <img src={product.images[ 0 ].url} alt={product.title} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-ash">No Image</div>
-              )}
-            </div>
-            {/* Thumbnails */}
-            {product.images && product.images.length > 1 && (
-              <div className="flex gap-2 mt-2 overflow-x-auto">
-                {product.images.slice(1).map((img, i) => (
-                  <img key={i} src={img.url} alt={`Thumb ${i}`} className="w-16 h-20 object-cover bg-porcelain-light shrink-0" />
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="w-full md:w-1/2 flex flex-col justify-center">
-            <h2 className="font-display text-3xl lg:text-[2rem] leading-tight mb-3">{product.title}</h2>
-            <p className="text-ash text-lg mb-6 leading-relaxed max-w-md">{product.description}</p>
-            <div className="text-base mb-8">
-              {product.price && formatPrice(product.price.amount, product.price.currency)}
-            </div>
-          </div>
-        </section>
-
-        {/* Variants & Inventory */}
-        <section className="bg-porcelain-light p-6 md:p-12">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
-            <h3 className="font-display text-2xl">Variants & Inventory</h3>
-            {!isAddingVariant && (
-              <button
-                onClick={() => setIsAddingVariant(true)}
-                className="bg-obsidian text-porcelain px-6 py-3 text-sm hover:bg-ash transition-colors flex items-center gap-2 cursor-pointer"
-              >
-                <PlusIcon /> Add New Variant
-              </button>
-            )}
-          </div>
-
-          {/* Add New Variant Form */}
-          {isAddingVariant && (
-            <div className="bg-porcelain-light p-6 md:p-8 mb-12">
-              <div className="flex justify-between items-center mb-6">
-                <h4 className="font-display text-xl">Create Variant</h4>
-                <button
-                  onClick={() => setIsAddingVariant(false)}
-                  className="text-ash hover:text-obsidian text-sm cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {/* Form Left Col: Attributes & Basics */}
-                <div className="space-y-6">
-
-                  {/* Dynamic Attributes */}
-                  <div>
-                    <label className="block text-sm text-ash mb-3">Attributes (e.g. Size, Color) *</label>
-                    <div className="space-y-3">
-                      {attributeInputs.map((attr, index) => (
-                        <div key={index} className="flex gap-2 items-center">
-                          <input
-                            type="text"
-                            placeholder="Key (e.g., Size)"
-                            value={attr.key}
-                            onChange={(e) => handleAttributeChange(index, 'key', e.target.value)}
-                            className="w-1/2 bg-transparent border-b border-porcelain-dark py-2 focus:outline-none focus:border-obsidian placeholder:text-ash/80"
-                          />
-                          <input
-                            type="text"
-                            placeholder="Value (e.g., M)"
-                            value={attr.value}
-                            onChange={(e) => handleAttributeChange(index, 'value', e.target.value)}
-                            className="w-1/2 bg-transparent border-b border-porcelain-dark py-2 focus:outline-none focus:border-obsidian placeholder:text-ash/80"
-                          />
-                          {attributeInputs.length > 1 && (
-                            <button onClick={() => handleRemoveAttribute(index)} className="text-burgundy p-2 hover:bg-burgundy/10 transition-colors cursor-pointer">
-                              <TrashIcon />
-                            </button>
-                          )}
+            {isMissing ? (
+                <div className="mt-8"><EmptyState title="We can't find this product." text="It may have been removed, or it belongs to another seller." linkText="Go to my products" linkTo="/seller/dashboard" /></div>
+            ) : !isReady ? (
+                <div className="mt-8"><LoadState error={error && 'We could not load this product. Please try again.'} onRetry={() => { setError(null); setAttempt(attempt + 1) }} /></div>
+            ) : (
+                <>
+                    <header className="mb-12 mt-6 flex gap-5 sm:gap-8">
+                        <img src={thumbnail(product.images?.[ 0 ]?.url) || '/editorial_warm.webp'} alt="" className="aspect-[2/3] w-24 shrink-0 self-start bg-porcelain-shade object-cover sm:w-32" />
+                        <div className="min-w-0">
+                            <h1 className="font-display text-3xl leading-tight tracking-[-0.01em] lg:text-4xl">{product.title}</h1>
+                            <p className="mt-2 text-sm">
+                                {formatPrice(product.price.amount, product.price.currency)}
+                                {product.mrp > product.price.amount && <s className="ml-2 text-ash">{formatPrice(product.mrp, product.price.currency)}</s>}
+                            </p>
+                            <p className="mt-3 line-clamp-3 max-w-xl text-sm leading-relaxed text-ash">{product.description}</p>
+                            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px]">
+                                <button type="button" onClick={() => setDialog('edit')} className={actionStyle}><Pencil size={14} strokeWidth={1.5} /> Edit product</button>
+                                <Link to={`/product/${product._id}`} className={actionStyle}><Eye size={15} strokeWidth={1.5} /> View in shop</Link>
+                                <button type="button" onClick={() => setDialog('delete')} className={actionStyle}><Trash2 size={14} strokeWidth={1.5} /> Delete</button>
+                            </div>
                         </div>
-                      ))}
-                    </div>
-                    <button
-                      onClick={handleAddAttribute}
-                      className="mt-3 text-obsidian text-sm flex items-center gap-1 hover:text-ash cursor-pointer"
-                    >
-                      <PlusIcon /> Add Attribute
-                    </button>
-                  </div>
+                    </header>
+                    <InventoryManager key={product._id} product={product} onProductChange={setProduct} />
 
-                  {/* Stock & Price */}
-                  <div className="flex gap-4">
-                    <div className="w-1/2">
-                      <label className="block text-sm text-ash mb-2">Initial Stock</label>
-                      <input
-                        type="number"
-                        value={newVariant.stock}
-                        onChange={(e) => setNewVariant({ ...newVariant, stock: e.target.value })}
-                        className="w-full bg-transparent border-b border-porcelain-dark py-2 focus:outline-none focus:border-obsidian"
-                      />
-                    </div>
-                    <div className="w-1/2">
-                      <label className="block text-sm text-ash mb-2">Price Amount (Optional)</label>
-                      <input
-                        type="number"
-                        value={newVariant.price.amount}
-                        onChange={(e) => setNewVariant({ ...newVariant, price: { ...newVariant.price, amount: e.target.value } })}
-                        placeholder="Default if empty"
-                        className="w-full bg-transparent border-b border-porcelain-dark py-2 focus:outline-none focus:border-obsidian placeholder:text-ash/80"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Form Right Col: Images */}
-                <div>
-                  <div className="flex justify-between items-end mb-3">
-                    <label className="block text-sm text-ash">Image Upload (Max 7, Optional)</label>
-                    <span className="text-xs text-ash">{newVariant.images.length}/7</span>
-                  </div>
-
-                  {newVariant.images.length > 0 && (
-                    <div className="grid grid-cols-3 gap-2 mb-4">
-                      {newVariant.images.map((img, index) => (
-                        <div key={index} className="relative aspect-[4/5] bg-porcelain-light">
-                          <img src={img.previewUrl} alt="Preview" className="w-full h-full object-cover" />
-                          <button
-                            onClick={() => handleRemoveImage(index)}
-                            className="absolute top-1 right-1 bg-white/80 p-1 text-burgundy hover:bg-white transition-colors cursor-pointer"
-                          >
-                            <TrashIcon />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {newVariant.images.length < 7 && (
-                    <div>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        onChange={handleImageUpload}
-                        className="block w-full text-sm text-ash
- file:mr-4 file:py-2 file:px-4
-                          file:border-0 file:bg-porcelain-light file:text-obsidian
-                          hover:file:bg-porcelain-dark file:cursor-pointer  file:text-xs  file:font-sans
-                          cursor-pointer"
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-10 flex justify-end">
-                <button
-                  onClick={handleAddNewVariant}
-                  className="bg-obsidian text-porcelain px-8 py-3 text-sm hover:opacity-90 transition-opacity cursor-pointer"
-                >
-                  Save Variant
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Variants List */}
-          {localVariants.length === 0 ? (
-            <div className="py-12 text-center text-ash">
-              <p>No variants have been created yet.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-              {localVariants.map((variant, idx) => (
-                <div key={idx} className="bg-porcelain-light flex flex-col pt-4">
-                  <div className="px-6 flex gap-4 h-24 mb-4">
-                    {/* Variant Thumb */}
-                    <div className="w-16 h-20 bg-porcelain-light shrink-0">
-                      {variant.images && variant.images.length > 0 ? (
-                        <img src={variant.images[ 0 ].url} alt="Variant" className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-xs text-ash">N/A</div>
-                      )}
-                    </div>
-                    {/* Attributes */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap gap-2 mb-2">
-                        {Object.entries(variant.attributes || {}).map(([ key, val ]) => (
-                          <span key={key} className="bg-porcelain-light px-2 py-1 text-xs text-ash">
-                            <span className="text-ash">{key}:</span> {val}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="text-sm font-light">
-                        {variant.price?.amount ? formatPrice(variant.price.amount, variant.price.currency) : 'Base Price'}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Stock Management Row */}
-                  <div className="mt-auto border-t border-porcelain-light bg-porcelain flex items-center px-6 py-3 justify-between">
-                    <label className="text-sm text-ash ">Current Stock</label>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        value={variant.stock || 0}
-                        onChange={(e) => handleStockChange(idx, e.target.value)}
-                        className="w-20 bg-transparent border-b border-porcelain-dark py-1 text-right focus:outline-none focus:border-obsidian font-display text-lg"
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-        </section>
-
-      </main>
-    </div>
-  )
+                    {dialog === 'edit' && <ProductEditor product={product} onSave={handleSave} onClose={() => setDialog(null)} />}
+                    {dialog === 'delete' && <DeleteProduct product={product} onDelete={handleDelete} onClose={() => setDialog(null)} />}
+                </>
+            )}
+        </main>
+    )
 }
 
 export default SellerProductDetails

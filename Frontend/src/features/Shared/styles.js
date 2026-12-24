@@ -1,0 +1,5 @@
+// Shared looks for buttons and form fields, so every page uses the same ones
+export const primaryButton = 'inline-flex h-11 cursor-pointer items-center justify-center gap-2 bg-obsidian px-6 text-[13px] font-medium text-porcelain transition-colors hover:bg-obsidian/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obsidian disabled:cursor-default disabled:bg-obsidian/40'
+export const secondaryButton = 'inline-flex h-11 cursor-pointer items-center justify-center gap-2 border border-obsidian/25 px-6 text-[13px] font-medium transition-colors hover:border-obsidian focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obsidian disabled:cursor-default disabled:opacity-50'
+export const textButton = 'cursor-pointer text-[13px] underline underline-offset-4 transition-colors hover:text-burgundy disabled:cursor-default disabled:opacity-50'
+export const inputStyle = 'h-11 w-full min-w-0 border-b border-obsidian/25 bg-transparent text-base outline-none transition-colors placeholder:text-ash/70 focus:border-obsidian focus:shadow-[0_1px_0_0_var(--color-obsidian)] disabled:text-ash aria-invalid:border-burgundy sm:text-sm'

@@ -6,7 +6,8 @@ export const collections = [
     {
         slug: 'butterfly-effect',
         title: 'The Butterfly Effect',
-        image: '/collection_butterfly.jpg',
+        text: 'One small print changes the whole outfit.',
+        image: '/collection_butterfly',
         alt: 'Two models sitting back to back in black Butterfly T-shirts',
         products: [
             { title: 'Night Rider Cropped Tee', color: 'Black' },
@@ -22,7 +23,8 @@ export const collections = [
     {
         slug: 'off-script',
         title: 'Off Script',
-        image: '/collection_withlove.jpg',
+        text: 'Cargos, camo and numbers that refuse to follow the plot.',
+        image: '/collection_withlove',
         alt: 'Model on a city corner in a teal Withlove T-shirt and baggy denim',
         products: [
             { title: 'Eight Pocket Denim Cargos', color: 'Blue' },

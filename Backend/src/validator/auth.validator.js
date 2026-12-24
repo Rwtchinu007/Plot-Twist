@@ -1,30 +1,18 @@
-import { body, validationResult } from "express-validator";
-
-
-function validateRequest(req, res, next) {
-
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-        return res.status(400).json({ errors: errors.array() });
-    }
-
-    next();
-
-}
-
-
+import { body } from "express-validator";
+import { validateRequest } from "./validateRequest.js";
 
 export const validateRegisterUser = [
     body("email")
-        .isEmail().withMessage("Invalid email format"),
+        .isString().isEmail().withMessage("Invalid email format"),
     body("contact")
-        .notEmpty().withMessage("Contact is required")
+        .isString().withMessage("Contact is required")
         .matches(/^\d{10}$/).withMessage("Contact must be a 10-digit number"),
     body("password")
-        .isLength({ min: 6 }).withMessage("Password must be at least 6 characters long"),
+        .isString().isLength({ min: 8 }).withMessage("Password must be at least 8 characters long")
+        .custom(value => Buffer.byteLength(value) <= 72).withMessage("Password is too long"),
     body("fullname")
-        .notEmpty().withMessage("Full name is required")
-        .isLength({ min: 3 }).withMessage("Full name must be at least 3 characters long"),
+        .isString().withMessage("Full name is required")
+        .trim().isLength({ min: 3, max: 80 }).withMessage("Full name must have 3 to 80 characters"),
     body("isSeller")
         .isBoolean().withMessage("isSeller must be a boolean value"),
     validateRequest
@@ -32,8 +20,8 @@ export const validateRegisterUser = [
 
 export const validateLoginUser = [
     body("email")
-        .isEmail().withMessage("Invalid email format"),
+        .isString().isEmail().withMessage("Invalid email format"),
     body("password")
-        .notEmpty().withMessage("Password is required"),
+        .isString().notEmpty().withMessage("Password is required"),
     validateRequest
 ]

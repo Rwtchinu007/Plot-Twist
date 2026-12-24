@@ -1,30 +1,18 @@
 import userModel from "../models/user.model.js";
-import jwt from "jsonwebtoken"
 import { config } from "../config/config.js";
+import { findGoogleAccount } from "../services/googleAccount.service.js";
+import { sendVerificationLink, verifyEmail } from "../services/verification.service.js";
+import { endSession, startSession } from "../services/session.service.js";
 
 
-async function sendTokenResponse(user, res, message, cookieOptions = {}) {
-
-    const token = jwt.sign({
-        id: user._id,
-    }, config.JWT_SECRET, {
-        expiresIn: "7d"
-    })
-
-    res.cookie("token", token, cookieOptions)
+function sendTokenResponse(user, res, message, remember = false) {
+    startSession(user, res, remember)
 
     res.status(200).json({
         message,
         success: true,
-        user: {
-            id: user._id,
-            email: user.email,
-            contact: user.contact,
-            fullname: user.fullname,
-            role: user.role
-        }
+        user: user.toProfile()
     })
-
 }
 
 
@@ -48,14 +36,19 @@ export const register = async (req, res) => {
             contact,
             password,
             fullname,
-            role: isSeller ? "seller" : "buyer"
+            role: isSeller ? "seller" : "buyer",
+            emailVerified: false
         })
 
-        await sendTokenResponse(user, res, "User registered successfully")
+        // The account is ready either way; the link can be sent again from the account page
+        sendVerificationLink(user._id).catch(error => console.error("Verification email failed:", error.message))
+
+        sendTokenResponse(user, res, "User registered successfully")
 
     } catch (error) {
-        console.log(error)
-        return res.status(500).json({ message: "Server error" });
+        // The same email registered twice at the same moment
+        if (error.code === 11000) return res.status(400).json({ message: "User with this email or contact already exists" });
+        throw error
     }
 }
 
@@ -74,52 +67,37 @@ export const login = async (req, res) => {
         return res.status(400).json({ message: "Invalid email or password" });
     }
 
-    // "Remember me" keeps the cookie as long as the token is valid; otherwise it ends with the browser session
-    await sendTokenResponse(user, res, "User logged in successfully", remember ? { maxAge: 7 * 24 * 60 * 60 * 1000 } : {})
+    sendTokenResponse(user, res, "User logged in successfully", Boolean(remember))
+}
+
+export const logout = async (req, res) => {
+    await endSession(req.cookies.token, res)
+
+    return res.status(200).json({ message: "Signed out", success: true })
+}
+
+// Opened from the email, also on a device that is not signed in
+export const confirmEmail = async (req, res) => {
+    if (!await verifyEmail(req.body.token)) {
+        return res.status(400).json({ message: "This link has expired or was already used.", success: false })
+    }
+
+    return res.status(200).json({ message: "Your email is confirmed", success: true })
 }
 
 export const googleCallback = async (req, res) => {
-    const { id, displayName, emails, photos } = req.user
-    const email = emails[ 0 ].value;
-    const profilePic = photos[ 0 ].value;
+    const user = await findGoogleAccount(req.user)
+    if (!user) return res.redirect(`${config.FRONTEND_URL}/login`)
 
+    startSession(user, res)
 
-    let user = await userModel.findOne({
-        email
-    })
-
-    if (!user) {
-        user = await userModel.create({
-            email,
-            googleId: id,
-            fullname: displayName,
-        })
-    }
-
-
-    const token = jwt.sign({
-        id: user._id,
-    }, config.JWT_SECRET, {
-        expiresIn: "7d"
-    })
-
-    res.cookie("token", token)
-
-    res.redirect("http://localhost:5173/")
+    res.redirect(`${config.FRONTEND_URL}/`)
 }
 
 export const getMe = async (req, res) => {
-    const user = req.user;
-
     res.status(200).json({
         message: "User fetched successfully",
         success: true,
-        user: {
-            id: user._id,
-            email: user.email,
-            contact: user.contact,
-            fullname: user.fullname,
-            role: user.role
-        }
+        user: req.user.toProfile()
     })
 }

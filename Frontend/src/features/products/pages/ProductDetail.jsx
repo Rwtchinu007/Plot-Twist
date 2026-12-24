@@ -1,324 +1,164 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { useParams, Link, useNavigate, useSearchParams } from 'react-router';
-import { useProduct } from '../hooks/useProduct';
-import { useCart } from '../../cart/hook/useCart';
-import { formatPrice } from '../../Shared/formatPrice';
+import { useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useProduct } from '../hooks/useProduct'
+import { useCart } from '../../cart/hook/useCart'
+import { formatPrice } from '../../Shared/formatPrice'
+import { getRelatedProducts } from '../relatedProducts'
+import ProductGallery from '../components/ProductGallery'
+import BuyCard from '../components/BuyCard'
+import ProductInfo from '../components/ProductInfo'
+import ProductCarousel from '../components/ProductCarousel'
 
-const ProductDetail = () => {
-    const { productId } = useParams();
-    const [ searchParams ] = useSearchParams();
-    const [ product, setProduct ] = useState(null);
-    const [ selectedImage, setSelectedImage ] = useState(0);
-    const [ selectedAttributes, setSelectedAttributes ] = useState({});
-    const navigate = useNavigate();
-    const { handleGetProductById } = useProduct();
+// { Color: [ 'Black', 'Olive' ], Size: [ 'S', 'M' ] }
+const getOptions = (variants) => {
+    const options = {}
+    for (const variant of variants) {
+        for (const [ name, value ] of Object.entries(variant.attributes || {})) {
+            options[ name ] = options[ name ] || []
+            if (!options[ name ].includes(value)) options[ name ].push(value)
+        }
+    }
+    return options
+}
+
+const ProductView = ({ product, allProducts }) => {
+    const user = useSelector(state => state.auth.user)
+    const [ searchParams ] = useSearchParams()
+    const navigate = useNavigate()
     const { handleAddItem } = useCart()
 
+    const variants = product.variants || []
+    const options = getOptions(variants)
 
+    // Start on the colour picked on the product card, in a size that is in stock
+    const [ variant, setVariant ] = useState(() => {
+        const inColor = variants.filter(item => item.attributes?.Color === searchParams.get('color'))
+        const choices = inColor.length ? inColor : variants
+        return choices.find(item => item.stock > 0) || choices[ 0 ]
+    })
+    const [ status, setStatus ] = useState({ state: 'idle', message: '' })
 
+    // Changes one option and keeps the others the same where possible
+    const handleChoose = (name, value) => {
+        const matches = (item) => Object.keys(options).filter(key => item.attributes?.[ key ] === variant.attributes?.[ key ]).length
+        const choices = variants
+            .filter(item => item.attributes?.[ name ] === value)
+            .sort((a, b) => matches(b) - matches(a))
+        // A new colour moves to a size that is in stock if the current size is sold out in it
+        const inStock = name === 'Color' && choices.find(item => item.stock > 0)
+        setVariant(choices[ 0 ].stock > 0 ? choices[ 0 ] : inStock || choices[ 0 ])
+        setStatus({ state: 'idle', message: '' })
+    }
 
-    async function fetchProductDetails() {
+    const handleAdd = async () => {
+        if (!user) return navigate('/login')
+
+        setStatus({ state: 'adding', message: '' })
         try {
-            const data = await handleGetProductById(productId);
-            // Handle both cases depending on how API is structured
-            setProduct(data?.product || data);
+            await handleAddItem({ productId: product._id, variantId: variant._id })
+            setStatus({ state: 'added', message: 'Added to your cart.' })
         } catch (error) {
-            console.error("Failed to fetch product details", error);
+            if (error.response?.status === 401) return navigate('/login') // the sign-in has expired
+            setStatus({ state: 'error', message: error.response?.data?.message || 'Could not add this to your cart. Please try again.' })
         }
     }
 
-    useEffect(() => {
-        fetchProductDetails();
-    }, [ productId ]);
-
-    useEffect(() => {
-        if (product?.variants?.length > 0) {
-            // Start on the colour picked on the product card, if there was one
-            const pickedColor = searchParams.get('color');
-            const startVariant = product.variants.find(variant => variant.attributes?.Color === pickedColor) || product.variants[ 0 ];
-            setSelectedAttributes(startVariant.attributes || {});
-        }
-    }, [ product ]);
-
-    const activeVariant = useMemo(() => {
-        if (!product?.variants || product.variants.length === 0) return null;
-        return product.variants.find(v => {
-            if (!v.attributes) return false;
-            const vKeys = Object.keys(v.attributes);
-            const sKeys = Object.keys(selectedAttributes);
-            const isMatch = vKeys.every(k => v.attributes[ k ] === selectedAttributes[ k ]);
-            // If they don't have exactly the same keys, they shouldn't perfectly match, 
-            // but we might only care about matching what's available.
-            return vKeys.length === sKeys.length && isMatch;
-        });
-    }, [ product, selectedAttributes ]);
-
-
-    console.log({ product, activeVariant })
-
-    const availableAttributes = useMemo(() => {
-        if (!product?.variants) return {};
-        const attrs = {};
-        product.variants.forEach(variant => {
-            if (variant.attributes) {
-                Object.entries(variant.attributes).forEach(([ key, value ]) => {
-                    if (!attrs[ key ]) attrs[ key ] = new Set();
-                    attrs[ key ].add(value);
-                });
-            }
-        });
-        Object.keys(attrs).forEach(key => {
-            attrs[ key ] = Array.from(attrs[ key ]);
-        });
-        return attrs;
-    }, [ product ]);
-
-    useEffect(() => {
-        setSelectedImage(0);
-    }, [ activeVariant ]);
-
-    const handleAttributeChange = (attrName, value) => {
-        const newAttrs = { ...selectedAttributes, [ attrName ]: value };
-
-        // Find if an exact match exists for this combination
-        const exactMatch = product.variants.find(v => {
-            const vAttrs = v.attributes || {};
-            return Object.keys(newAttrs).every(k => newAttrs[ k ] === vAttrs[ k ]) &&
-                Object.keys(vAttrs).every(k => newAttrs[ k ] === vAttrs[ k ]);
-        });
-
-        if (exactMatch) {
-            setSelectedAttributes(exactMatch.attributes);
-        } else {
-            // Find any variant that has this newly selected attribute to fallback nicely
-            const fallbackVariant = product.variants.find(v => v.attributes && v.attributes[ attrName ] === value);
-            if (fallbackVariant) {
-                setSelectedAttributes(fallbackVariant.attributes);
-            } else {
-                setSelectedAttributes(newAttrs);
-            }
-        }
-    };
-
-    if (!product) {
-        return (
-            <div className="min-h-screen flex items-center justify-center selection:bg-obsidian/20" style={{ backgroundColor: 'var(--color-porcelain)' }}>
-                <p style={{ fontFamily: 'var(--font-sans)', color: 'var(--color-ash)' }} className="text-[13px] font-medium animate-pulse">
-                    Retrieving piece...
-                </p>
-            </div>
-        );
-    }
-
-    console.log(product)
-
-    // Fallbacks
-    const displayImages = (activeVariant?.images && activeVariant.images.length > 0)
-        ? activeVariant.images
-        : (product.images && product.images.length > 0 ? product.images : [ { url: '/editorial_warm.png' } ]);
-
-    const displayPrice = activeVariant?.price?.amount
-        ? activeVariant.price
-        : product.price;
+    const images = [ variant?.images, product.images ].find(list => list?.length) || [ { url: '/editorial_warm.webp' } ]
+    const price = variant?.price?.amount ? variant.price : product.price
+    const discount = product.mrp > price.amount ? Math.round((1 - price.amount / product.mrp) * 100) : 0
+    const shopPath = `/${(product.gender || 'shop').toLowerCase()}`
+    const categoryPath = `${shopPath}?category=${encodeURIComponent(product.category || '')}`
 
     return (
-        <>
+        <main className="bg-porcelain font-sans text-obsidian">
 
-            <div
-                className="min-h-screen selection:bg-obsidian/20 pb-24"
-                style={{ backgroundColor: 'var(--color-porcelain)', fontFamily: 'var(--font-sans)' }}
-            >
+            {/* The price card stays in view while this block is on screen, and stops where it ends */}
+            <div className="relative">
+                <nav aria-label="Breadcrumb" className="flex gap-2 px-4 py-3 text-[13px] text-ash sm:px-6">
+                    <Link to={shopPath} className="hover:text-obsidian">{product.gender || 'Shop'}</Link>
+                    {product.category && <><span aria-hidden="true">/</span><Link to={categoryPath} className="hover:text-obsidian">{product.category}</Link></>}
+                </nav>
 
-                <div className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24 pt-12 lg:pt-20">
-                    <div className="flex flex-col lg:flex-row gap-12 lg:gap-24 items-start">
+                <ProductGallery key={images[ 0 ].url} images={images} title={product.title} discount={discount} />
 
-                        {/* ── LEFT: Image Gallery ── */}
-                        <div className="w-full lg:w-[70%] flex flex-col-reverse md:flex-row gap-4 lg:gap-6">
-
-                            {/* Thumbnails (Vertical on Desktop, Horizontal on Mobile) */}
-                            {displayImages.length > 1 && (
-                                <div className="flex flex-row md:flex-col gap-4 overflow-x-auto md:overflow-y-auto pb-2 md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden w-full md:w-20 lg:w-24 flex-shrink-0 md:max-h-[calc(100vh-200px)]">
-                                    {displayImages.map((img, idx) => (
-                                        <button
-                                            key={idx}
-                                            onClick={() => setSelectedImage(idx)}
-                                            className={`flex-shrink-0 w-20 md:w-full aspect-[4/5] overflow-hidden transition-all duration-300 ${selectedImage === idx ? 'opacity-100 ring-1 ring-obsidian ring-offset-2' : 'opacity-50 hover:opacity-100'}`}
-                                            style={{ backgroundColor: 'var(--color-porcelain-shade)', '--tw-ring-offset-color': 'var(--color-porcelain)' }}
-                                        >
-                                            <img
-
-                                                src={img.url} alt={`View ${idx + 1}`} className="w-full h-full object-cover mix-blend-multiply" />
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-
-                            {/* Main Image */}
-                            <div className="relative w-full aspect-4/5 overflow-hidden isolate group" style={{ backgroundColor: 'var(--color-porcelain-shade)' }}>
-                                <img
-                                    src={displayImages[ selectedImage ]?.url || displayImages[ 0 ].url}
-                                    alt={product.title}
-                                    className="w-full h-full object-cover mix-blend-multiply transition-opacity duration-500"
-
-                                />
-                                {displayImages.length > 1 && (
-                                    <>
-                                        <button
-                                            onClick={() => setSelectedImage(prev => prev === 0 ? displayImages.length - 1 : prev - 1)}
-                                            className="absolute left-4 lg:left-6 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 border"
-                                            style={{ backgroundColor: 'rgb(241 237 225 / 0.8)', borderColor: 'var(--color-porcelain-dark)', color: 'var(--color-obsidian)' }}
-                                            onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--color-porcelain)'}
-                                            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgb(241 237 225 / 0.8)'}
-                                            aria-label="Previous image"
-                                        >
-                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.2" d="M15 19l-7-7 7-7" /></svg>
-                                        </button>
-                                        <button
-                                            onClick={() => setSelectedImage(prev => prev === displayImages.length - 1 ? 0 : prev + 1)}
-                                            className="absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 border"
-                                            style={{ backgroundColor: 'rgb(241 237 225 / 0.8)', borderColor: 'var(--color-porcelain-dark)', color: 'var(--color-obsidian)' }}
-                                            onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--color-porcelain)'}
-                                            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgb(241 237 225 / 0.8)'}
-                                            aria-label="Next image"
-                                        >
-                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.2" d="M9 5l7 7-7 7" /></svg>
-                                        </button>
-                                    </>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* ── RIGHT: Product Details ── */}
-                        <div className="w-full lg:w-[30%] lg:sticky lg:top-24 flex flex-col pt-4">
-
-                            <h1
-                                className="text-3xl font-normal leading-tight tracking-[-0.01em] lg:text-[2rem] mb-3"
-                                style={{ fontFamily: 'var(--font-display)', color: 'var(--color-obsidian)' }}
-                            >
-                                {product.title}
-                            </h1>
-
-                            <div className="mb-8">
-                                <span
-                                    className="text-base"
-                                    style={{ color: 'var(--color-obsidian)' }}
-                                >
-                                    {displayPrice?.amount != null && formatPrice(displayPrice.amount, displayPrice.currency)}
-                                </span>
-                            </div>
-
-                            <div className="h-px w-full mb-8" style={{ backgroundColor: 'var(--color-porcelain-dark)' }} />
-
-                            {/* Options/Variants */}
-                            {Object.entries(availableAttributes).map(([ attrName, values ]) => (
-                                <div key={attrName} className="mb-6">
-                                    <h3 className="text-[13px] font-medium mb-3" style={{ color: 'var(--color-obsidian)' }}>
-                                        {attrName}
-                                    </h3>
-                                    <div className="flex flex-wrap gap-2">
-                                        {values.map(val => {
-                                            const isSelected = selectedAttributes[ attrName ] === val;
-                                            return (
-                                                <button
-                                                    key={val}
-                                                    onClick={() => handleAttributeChange(attrName, val)}
-                                                    className={`px-4 py-2 text-[13px] font-medium transition-all duration-300 border ${isSelected ? 'border-obsidian bg-obsidian text-porcelain' : 'border-porcelain-dark text-obsidian hover:border-obsidian'}`}
-                                                    style={isSelected ? {} : { backgroundColor: 'transparent' }}
-                                                >
-                                                    {val}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            ))}
-
-                            {/* Stock Information */}
-                            {activeVariant && activeVariant.stock !== undefined && (
-                                <div className="mb-6">
-                                    <span className={`text-[13px] font-medium ${activeVariant.stock > 0 ? 'text-green-900' : 'text-burgundy'}`}>
-                                        {activeVariant.stock > 0 ? `${activeVariant.stock} in stock` : 'Out of stock'}
-                                    </span>
-                                </div>
-                            )}
-
-                            <div className="mb-12">
-                                <h3 className="text-[13px] font-medium mb-4" style={{ color: 'var(--color-obsidian)' }}>
-                                    The Details
-                                </h3>
-                                <p className="text-sm leading-relaxed" style={{ color: 'var(--color-ash)' }}>
-                                    {product.description}
-                                </p>
-                            </div>
-
-                            {/* Actions */}
-                            <div className="flex flex-col gap-4 mt-auto">
-                                <button
-                                    className="w-full py-4 text-[13px] font-medium transition-all duration-300"
-                                    style={{
-                                        backgroundColor: 'var(--color-obsidian)',
-                                        color: 'var(--color-porcelain)',
-                                        fontFamily: 'var(--font-sans)'
-                                    }}
-                                    onMouseEnter={e => {
-                                        e.currentTarget.style.backgroundColor = 'var(--color-porcelain-dark)';
-                                        e.currentTarget.style.color = 'var(--color-obsidian)';
-                                    }}
-                                    onMouseLeave={e => {
-                                        e.currentTarget.style.backgroundColor = 'var(--color-obsidian)';
-                                        e.currentTarget.style.color = 'var(--color-porcelain)';
-                                    }}
-                                    onClick={() => {
-                                        handleAddItem({
-                                            productId: product._id,
-                                            variantId: activeVariant._id
-                                        })
-                                    }}
-                                >
-                                    Add to Cart
-                                </button>
-
-                                <button
-                                    className="w-full py-4 text-[13px] font-medium transition-all duration-300 border"
-                                    style={{
-                                        backgroundColor: 'transparent',
-                                        borderColor: 'var(--color-porcelain-dark)',
-                                        color: 'var(--color-obsidian)',
-                                        fontFamily: 'var(--font-sans)'
-                                    }}
-                                    onMouseEnter={e => {
-                                        e.currentTarget.style.borderColor = 'var(--color-obsidian)';
-                                    }}
-                                    onMouseLeave={e => {
-                                        e.currentTarget.style.borderColor = 'var(--color-porcelain-dark)';
-                                    }}
-                                >
-                                    Buy Now
-                                </button>
-                            </div>
-
-                            {/* Extra elegant details */}
-                            <div className="mt-14 space-y-4 text-[13px]" style={{ color: 'var(--color-ash)' }}>
-                                <div className="flex justify-between border-b pb-3" style={{ borderColor: 'var(--color-porcelain-dark)' }}>
-                                    <span>Shipping</span>
-                                    <span>Complimentary over ₹15,000</span>
-                                </div>
-                                <div className="flex justify-between border-b pb-3" style={{ borderColor: 'var(--color-porcelain-dark)' }}>
-                                    <span>Returns</span>
-                                    <span>Within 14 days of delivery</span>
-                                </div>
-                                <div className="flex justify-between border-b pb-3" style={{ borderColor: 'var(--color-porcelain-dark)' }}>
-                                    <span>Authenticity</span>
-                                    <span>100% Guaranteed</span>
-                                </div>
-                            </div>
-
-                        </div>
+                {/* Laptops: floats on the right over the photos. Phones and tablets: sits below them */}
+                <aside className="px-4 pt-4 sm:px-6 lg:pointer-events-none lg:absolute lg:inset-y-0 lg:right-6 lg:w-[400px] lg:p-0">
+                    <div className="lg:pointer-events-auto lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto lg:pt-3 lg:[scrollbar-width:none]">
+                        <BuyCard product={product} variant={variant} options={options} onChoose={handleChoose} onAdd={handleAdd} status={status} />
                     </div>
+                </aside>
+
+                <div className="px-4 pb-10 pt-12 sm:px-6 lg:mr-[460px] lg:max-w-4xl lg:pb-16 lg:pt-16">
+                    <ProductInfo product={product} colors={options.Color} />
+                </div>
+
+                {/* Phones and tablets: a slim bar keeps the price and button in reach */}
+                <div className="sticky bottom-0 z-20 flex items-center justify-between gap-4 border-t border-obsidian/10 bg-porcelain px-4 py-3 sm:px-6 lg:hidden">
+                    <div className="min-w-0 text-sm">
+                        <p className="truncate">{product.title}</p>
+                        <p className="truncate text-ash">
+                            <span className={discount ? 'text-burgundy' : ''}>{formatPrice(price.amount, price.currency)}</span>
+                            {variant?.attributes?.Size && ` · Size ${variant.attributes.Size}`}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        disabled={!(variant?.stock > 0) || status.state === 'adding'}
+                        onClick={handleAdd}
+                        className="h-11 shrink-0 cursor-pointer bg-obsidian px-6 text-sm font-medium text-porcelain disabled:bg-obsidian/40"
+                    >
+                        {!(variant?.stock > 0) ? 'Out of stock' : status.state === 'added' ? 'Added' : 'Add to cart'}
+                    </button>
                 </div>
             </div>
-        </>
-    );
-};
 
-export default ProductDetail;
+            <ProductCarousel
+                title="You may also like"
+                products={getRelatedProducts(allProducts, product)}
+                viewAllTo={product.category && categoryPath}
+                className="pb-14 pt-10 lg:pb-20 lg:pt-14"
+            />
+        </main>
+    )
+}
+
+const ProductDetail = () => {
+    const { productId } = useParams()
+    const allProducts = useSelector(state => state.product.products)
+    const { handleGetProductById, handleGetAllProducts } = useProduct()
+    const [ product, setProduct ] = useState(null)
+    const [ failed, setFailed ] = useState(false)
+
+    useEffect(() => {
+        let isCurrent = true // ignore a slow answer if another product was opened meanwhile
+        handleGetProductById(productId)
+            .then(data => { if (isCurrent) { setProduct(data); setFailed(false) } })
+            .catch(() => { if (isCurrent) setFailed(true) })
+        return () => { isCurrent = false }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [ productId ])
+
+    // The related row needs the catalogue, which is missing when someone opens a product link directly
+    useEffect(() => {
+        if (allProducts.length === 0) handleGetAllProducts()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    if (failed) {
+        return (
+            <main className="flex min-h-[70vh] flex-col items-center justify-center px-6 text-center font-sans">
+                <h1 className="font-display text-3xl tracking-[-0.01em]">We can&apos;t find this piece.</h1>
+                <Link to="/shop" className="mt-6 text-sm underline underline-offset-4 hover:text-burgundy">Browse the shop</Link>
+            </main>
+        )
+    }
+
+    // While the next product loads, don't show the previous one
+    if (product?._id !== productId) return <main className="min-h-screen bg-porcelain" aria-busy="true" />
+
+    // The key starts each product fresh, with its own colour, size and photos
+    return <ProductView key={product._id} product={product} allProducts={allProducts} />
+}
+
+export default ProductDetail

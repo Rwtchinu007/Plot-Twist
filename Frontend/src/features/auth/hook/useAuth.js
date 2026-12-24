@@ -1,4 +1,4 @@
-import { setError, setLoading, setUser } from "../state/auth.slice"
+import { setLoading, setUser } from "../state/auth.slice"
 import { register, login, getMe } from "../service/auth.api"
 import { useDispatch } from "react-redux"
 
@@ -30,7 +30,8 @@ export const useAuth = () => {
             const data = await getMe()
             dispatch(setUser(data.user))
         } catch (err) {
-            console.log(err)
+            // 401 only means that nobody is signed in
+            if (err.response?.status !== 401) console.error(err)
         } finally {
             dispatch(setLoading(false))
         }

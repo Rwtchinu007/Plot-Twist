@@ -1,20 +1,20 @@
-import { createBrowserRouter } from "react-router";
-import Register from "../features/auth/pages/Register";
-import Login from "../features/auth/pages/Login";
-import CreateProduct from "../features/products/pages/CreateProduct";
-import Dashboard from "../features/products/pages/Dashboard";
+import { createBrowserRouter, Navigate } from "react-router";
+import {
+    Register, Login, CreateProduct, Dashboard, SellerProductDetails, Cart,
+    Info, OrderSuccess, AccountLayout, PersonalDetails, Orders, OrderDetail,
+    SavedPieces, Addresses, Security, ForgotPassword, ResetPassword,
+    VerifyEmail
+} from "./lazyPages";
 import Protected from "../features/auth/components/Protected";
 import Home from "../features/products/pages/Home";
 import ProductDetail from "../features/products/pages/ProductDetail";
-import SellerProductDetails from "../features/products/pages/SellerProductDetails";
-import Cart from "../features/cart/pages/Cart";
 import AppLayout from "./AppLayout";
+import ErrorPage from "../features/Shared/pages/ErrorPage";
 import Collections from "../features/products/pages/Collections";
-import Info from "../features/Shared/pages/Info";
 import Wishlist from "../features/products/pages/Wishlist";
-import OrderSuccess from "../features/cart/pages/OrderSuccess";
 
-export const routes = createBrowserRouter([
+
+const pages = [
 
     {
         path: "/register",
@@ -23,6 +23,18 @@ export const routes = createBrowserRouter([
     {
         path: "/login",
         element: <Login />,
+    },
+    {
+        path: "/verify-email",
+        element: <VerifyEmail />,
+    },
+    {
+        path: "/forgot-password",
+        element: <ForgotPassword />,
+    },
+    {
+        path: "/reset-password",
+        element: <ResetPassword />,
     },
     {
         element: <AppLayout />,
@@ -73,7 +85,19 @@ export const routes = createBrowserRouter([
             },
             {
                 path: "/order-success",
-                element: <OrderSuccess />
+                element: <Protected><OrderSuccess /></Protected>
+            },
+            {
+                path: "/account",
+                element: <Protected><AccountLayout /></Protected>,
+                children: [
+                    { index: true, element: <PersonalDetails /> },
+                    { path: "orders", element: <Orders /> },
+                    { path: "orders/:orderId", element: <OrderDetail /> },
+                    { path: "wishlist", element: <SavedPieces /> },
+                    { path: "addresses", element: <Addresses /> },
+                    { path: "security", element: <Security /> },
+                ]
             },
             {
                 path: "/seller",
@@ -98,9 +122,14 @@ export const routes = createBrowserRouter([
                         </Protected>
                     }
                 ]
+            },
+            {
+                // Addresses that don't exist lead to the home page
+                path: "*",
+                element: <Navigate to="/" replace />
             }
         ]
     }
+]
 
-
-])
+export const routes = createBrowserRouter([ { errorElement: <ErrorPage />, children: pages } ])

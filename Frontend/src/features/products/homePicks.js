@@ -40,13 +40,27 @@ const themes = [
     },
 ]
 
-// Picked once when the site is opened, so the row changes on every visit
-// but stays the same while someone moves between pages.
-const theme = themes[ Math.floor(Math.random() * themes.length) ]
-const randomOrder = {}
+// The row changes on every new visit, but stays the same when someone refreshes or moves between pages.
+// That way the photos on screen are already in the browser's cache.
+const getVisitNumber = () => {
+    try {
+        const saved = Number(sessionStorage.getItem('plot-twist-visit'))
+        if (saved) return saved
+        const visit = Math.ceil(Math.random() * 1e9)
+        sessionStorage.setItem('plot-twist-visit', visit)
+        return visit
+    } catch {
+        return 1 // storage is blocked
+    }
+}
+const visit = getVisitNumber()
+const theme = themes[ visit % themes.length ]
+
+// A number that looks random but is always the same for the same piece during one visit
 const getRandom = (id) => {
-    if (randomOrder[ id ] === undefined) randomOrder[ id ] = Math.random()
-    return randomOrder[ id ]
+    let number = visit
+    for (const letter of id) number = Math.imul(number ^ letter.charCodeAt(0), 16777619)
+    return number >>> 0
 }
 
 // "exclude" holds the pieces already shown in the other rows, so nothing appears twice

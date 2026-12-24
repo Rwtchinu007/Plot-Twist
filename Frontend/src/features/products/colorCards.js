@@ -26,3 +26,12 @@ export const getColorCards = (products) => {
     }
     return rounds.flat()
 }
+
+// The saved pieces, newest first. Pieces that are no longer sold are left out
+export const getSavedCards = (products, savedIds) => savedIds
+    .map(id => {
+        const [ productId, ...color ] = id.split(':')
+        return { id, product: products.find(product => product._id === productId), color: color.join(':') || null }
+    })
+    .filter(({ product, color }) => product && (!color || colorsOf(product).includes(color)))
+    .reverse()

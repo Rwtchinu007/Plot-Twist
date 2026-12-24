@@ -3,9 +3,12 @@ import { useSelector } from 'react-redux'
 import { Link, NavLink, useLocation } from 'react-router'
 import { Heart, Menu, Search, ShoppingBag, X } from 'lucide-react'
 import { useCart } from '../../cart/hook/useCart'
+import { useLogout } from '../../auth/hook/useLogout'
+import { getMenuLinks } from '../accountLinks'
 import Logo from './Logo'
 import SearchBar from './SearchBar'
 import AccountMenu from './AccountMenu'
+import Avatar from './Avatar'
 
 const links = [
     { label: 'Shop', to: '/shop' },
@@ -23,7 +26,9 @@ const linkStyle = ({ isActive }) =>
 const Nav = () => {
     const user = useSelector(state => state.auth.user)
     const cartItems = useSelector(state => state.cart.items)
+    const authError = useSelector(state => state.auth.error)
     const { handleGetCart } = useCart()
+    const { handleLogout, isLoggingOut } = useLogout()
 
     const [ menuOpen, setMenuOpen ] = useState(false)
     const [ searchOpen, setSearchOpen ] = useState(false)
@@ -35,11 +40,11 @@ const Nav = () => {
 
     const itemCount = cartItems.reduce((total, item) => total + item.quantity, 0)
 
-    // Load the cart after sign in, so the bag shows the right count on every page
+    // Load the cart after sign in, so the cart shows the right count on every page
     useEffect(() => {
         if (user) handleGetCart().catch(console.error)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [ user ])
+    }, [ user?.id ])
 
     useEffect(() => {
         const handleScroll = () => setScrolled(window.scrollY > 20)
@@ -111,7 +116,7 @@ const Nav = () => {
                     <Link
                         to="/cart"
                         onClick={closeAll}
-                        aria-label={`Shopping bag, ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
+                        aria-label={`Shopping cart, ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
                         className={`${iconStyle} relative`}
                     >
                         <ShoppingBag size={20} strokeWidth={1.5} />
@@ -123,6 +128,8 @@ const Nav = () => {
                     </Link>
                 </div>
             </div>
+
+            {authError && <p role="alert" className="bg-burgundy px-4 py-2.5 text-center text-[13px] text-porcelain">{authError}</p>}
 
             {/* Mobile search */}
             {searchOpen && (
@@ -143,13 +150,22 @@ const Nav = () => {
                     <div className="mt-10 flex flex-col items-start gap-4 border-t border-obsidian/10 pt-6 text-[15px] font-medium">
                         {user ? (
                             <>
-                                <p className="text-obsidian/80">{user.fullname}</p>
-                                {user.role === 'seller' && <Link to="/seller/dashboard" onClick={closeAll}>Seller dashboard</Link>}
+                                <div className="flex items-center gap-3">
+                                    <Avatar user={user} className="size-10 text-sm" />
+                                    <div className="min-w-0">
+                                        <p className="truncate">{user.fullname}</p>
+                                        <p className="truncate text-[13px] font-normal text-ash">{user.email}</p>
+                                    </div>
+                                </div>
+                                {getMenuLinks(user).map(link => <Link key={link.to} to={link.to} onClick={closeAll}>{link.label}</Link>)}
+                                <button type="button" disabled={isLoggingOut} onClick={async () => { await handleLogout(); closeAll() }} className="cursor-pointer">
+                                    {isLoggingOut ? 'Logging out…' : 'Logout'}
+                                </button>
                             </>
                         ) : (
                             <>
-                                <Link to="/login">Sign in</Link>
-                                <Link to="/register">Create account</Link>
+                                <Link to="/login">Login</Link>
+                                <Link to="/register">Register</Link>
                             </>
                         )}
                     </div>

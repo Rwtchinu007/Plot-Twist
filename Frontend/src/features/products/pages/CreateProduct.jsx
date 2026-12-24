@@ -1,339 +1,154 @@
-import React, { useState, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router';
-import { useProduct } from '../hooks/useProduct';
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { ArrowRight } from 'lucide-react'
+import { useProduct } from '../hooks/useProduct'
+import { MAX_PHOTOS, photoTypes, pickPhotos } from '../photos'
+import { getErrorMessage } from '../../Shared/getErrorMessage'
+import Field from '../../Shared/Components/Field'
+import { formatPrice } from '../../Shared/formatPrice'
+import ShootSheet from '../components/ShootSheet'
 
-const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP'];
-const MAX_IMAGES = 7;
+const currencies = [ 'INR', 'USD', 'EUR', 'GBP' ]
 
 const CreateProduct = () => {
-    const { handleCreateProduct } = useProduct();
-    const navigate = useNavigate();
+    const { handleCreateProduct } = useProduct()
+    const navigate = useNavigate()
 
-    const [formData, setFormData] = useState({
-        title: '',
-        description: '',
-        priceAmount: '',
-        priceCurrency: 'INR',
-    });
-    const [images, setImages] = useState([]);
-    const [isDragging, setIsDragging] = useState(false);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const fileInputRef = useRef(null);
+    const [ form, setForm ] = useState({ title: '', description: '', priceAmount: '', priceCurrency: 'INR' })
+    const [ photos, setPhotos ] = useState([]) // { file, url }, the first one is the cover
+    const [ photoMessage, setPhotoMessage ] = useState('')
+    const [ isSaving, setIsSaving ] = useState(false)
+    const [ error, setError ] = useState('')
+    const fileRef = useRef(null)
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
-    };
+    // Frees the previews when leaving the page
+    const previews = useRef([])
+    useEffect(() => () => previews.current.forEach(url => URL.revokeObjectURL(url)), [])
 
-    const addFiles = (files) => {
-        const remaining = MAX_IMAGES - images.length;
-        if (remaining <= 0) return;
-        const toAdd = Array.from(files).slice(0, remaining);
-        const newImages = toAdd.map(file => ({ file, preview: URL.createObjectURL(file) }));
-        setImages(prev => [...prev, ...newImages]);
-    };
+    const fieldProps = (name) => ({
+        name,
+        required: true,
+        disabled: isSaving,
+        value: form[ name ],
+        onChange: (e) => setForm({ ...form, [ name ]: e.target.value }),
+    })
 
-    const handleFileChange = (e) => {
-        addFiles(e.target.files);
-        e.target.value = '';
-    };
+    const addPhotos = (files) => {
+        const { added, message } = pickPhotos(files, photos.length)
+        const newPhotos = added.map(file => ({ file, url: URL.createObjectURL(file) }))
+        previews.current.push(...newPhotos.map(photo => photo.url))
+        setPhotos([ ...photos, ...newPhotos ])
+        setPhotoMessage(message)
+    }
 
-    const handleDrop = useCallback((e) => {
-        e.preventDefault();
-        setIsDragging(false);
-        if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
-    }, [images]);
+    const removePhoto = (photo) => {
+        setPhotos(photos.filter(other => other !== photo))
+        setPhotoMessage('')
+    }
 
-    const handleDragOver = (e) => { e.preventDefault(); setIsDragging(true); };
-    const handleDragLeave = () => setIsDragging(false);
-
-    const removeImage = (index) => {
-        setImages(prev => {
-            const updated = [...prev];
-            URL.revokeObjectURL(updated[index].preview);
-            updated.splice(index, 1);
-            return updated;
-        });
-    };
+    const makeCover = (photo) => {
+        setPhotos([ photo, ...photos.filter(other => other !== photo) ])
+        setPhotoMessage('')
+    }
 
     const handleSubmit = async (e) => {
-        e.preventDefault();
-        setIsSubmitting(true);
-        try {
-            const data = new FormData();
-            data.append('title', formData.title);
-            data.append('description', formData.description);
-            data.append('priceAmount', formData.priceAmount);
-            data.append('priceCurrency', formData.priceCurrency);
-            images.forEach(img => data.append('images', img.file));
-            await handleCreateProduct(data);
-            navigate('/');
-        } catch (err) {
-            console.error('Failed to create product', err);
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
+        e.preventDefault()
+        setIsSaving(true)
+        setError('')
 
-    const inputClass = "w-full bg-transparent outline-none py-4 text-sm transition-colors duration-300 placeholder:text-ash/80";
-    const inputStyle = { color: 'var(--color-obsidian)', borderBottom: '1px solid var(--color-porcelain-dark)', fontFamily: 'var(--font-sans)' };
-    const handleFocus = (e) => { e.target.style.borderBottomColor = 'var(--color-obsidian)'; };
-    const handleBlur = (e) => { e.target.style.borderBottomColor = 'var(--color-porcelain-dark)'; };
+        const data = new FormData()
+        Object.entries(form).forEach(([ name, value ]) => data.append(name, value.trim()))
+        photos.forEach(photo => data.append('images', photo.file))
+
+        try {
+            const product = await handleCreateProduct(data)
+            navigate(`/seller/product/${product._id}`, { replace: true }) // colours and sizes are added there
+        } catch (error) {
+            setError(getErrorMessage(error, 'Could not publish this piece. Please try again.'))
+            setIsSaving(false)
+        }
+    }
+
+    // What the button is still waiting for, in the order of the form
+    const missing = [
+        !form.title.trim() && 'a title',
+        !(Number(form.priceAmount) > 0) && 'a price',
+        !form.description.trim() && 'a description',
+    ].filter(Boolean)
 
     return (
-        <>
+        <main className="min-h-[75vh] bg-porcelain px-4 pb-16 pt-6 font-sans text-obsidian sm:px-6 lg:pb-20 lg:pt-8">
+            <form onSubmit={handleSubmit} className="gap-x-16 lg:grid lg:grid-cols-[auto_minmax(0,1fr)] xl:gap-x-24">
 
-            <div
-                className="min-h-screen selection:bg-obsidian/20"
-                style={{ backgroundColor: 'var(--color-porcelain)', fontFamily: 'var(--font-sans)' }}
-            >
-                <div className="max-w-6xl mx-auto px-8 lg:px-16 xl:px-24">
-
-                    {/* ── Top Bar ── */}
-                    <div className="pt-10 pb-0 flex items-center gap-5">
-                        <button
-                            onClick={() => navigate(-1)}
-                            className="text-lg transition-colors duration-200 leading-none"
-                            style={{ color: 'var(--color-ash)' }}
-                            aria-label="Go back"
-                            onMouseEnter={e => e.currentTarget.style.color = 'var(--color-burgundy)'}
-                            onMouseLeave={e => e.currentTarget.style.color = 'var(--color-ash)'}
-                        >
-                            ←
-                        </button>
-                    </div>
-
-                    {/* ── Page Header ── */}
-                    <div className="pt-10 pb-0">
-                        <h1
-                            className="text-3xl font-normal leading-tight tracking-[-0.01em] lg:text-[2rem]"
-                            style={{ fontFamily: 'var(--font-display)', color: 'var(--color-obsidian)' }}
-                        >
-                            New Listing
-                        </h1>
-                        {/* Gold rule separator */}
-                        <div className="mt-4 w-14 h-px" style={{ backgroundColor: 'var(--color-obsidian)' }} />
-                    </div>
-
-                    {/* ── Form ── */}
-                    <form onSubmit={handleSubmit} className="pt-14 pb-24">
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 lg:items-start">
-
-                            {/* ── LEFT COLUMN: Text Fields ── */}
-                            <div className="flex flex-col gap-12">
-
-                                {/* Product Title */}
-                                <div className="flex flex-col gap-2">
-                                    <label
-                                        htmlFor="cp-title"
-                                        className="text-[13px] font-medium"
-                                        style={{ color: 'var(--color-ash)' }}
-                                    >
-                                        Product Title
-                                    </label>
-                                    <input
-                                        id="cp-title"
-                                        type="text"
-                                        name="title"
-                                        value={formData.title}
-                                        onChange={handleChange}
-                                        required
-                                        placeholder="e.g. Oversized Linen Shirt"
-                                        className={inputClass}
- style={inputStyle}
-                                        onFocus={handleFocus}
-                                        onBlur={handleBlur}
-                                    />
-                                </div>
-
-                                {/* Description */}
-                                <div className="flex flex-col gap-2">
-                                    <label
-                                        htmlFor="cp-description"
-                                        className="text-[13px] font-medium"
-                                        style={{ color: 'var(--color-ash)' }}
-                                    >
-                                        Description
-                                    </label>
-                                    <textarea
-                                        id="cp-description"
-                                        name="description"
-                                        value={formData.description}
-                                        onChange={handleChange}
-                                        rows={5}
-                                        placeholder="Describe the product — material, fit, details..."
-                                        className="w-full bg-transparent outline-none py-4 text-sm transition-colors duration-300 resize-none leading-relaxed placeholder:text-ash/80"
-                                        style={inputStyle}
-                                        onFocus={handleFocus}
-                                        onBlur={handleBlur}
-                                    />
-                                </div>
-
-                                {/* Price */}
-                                <div className="flex flex-col gap-3">
-                                    <label className="text-[13px] font-medium" style={{ color: 'var(--color-ash)' }}>
-                                        Price
-                                    </label>
-                                    <div className="flex gap-5 items-end">
-                                        {/* Amount */}
-                                        <div className="flex flex-col gap-1 flex-[3]">
-                                            <span className="text-[13px]" style={{ color: 'var(--color-ash)' }}>Amount</span>
-                                            <input
-                                                id="cp-priceAmount"
-                                                type="number"
-                                                name="priceAmount"
-                                                value={formData.priceAmount}
-                                                onChange={handleChange}
-                                                required
-                                                min="0"
-                                                step="0.01"
-                                                placeholder="0.00"
-                                                className={inputClass}
- style={inputStyle}
-                                                onFocus={handleFocus}
-                                                onBlur={handleBlur}
-                                            />
-                                        </div>
-                                        {/* Currency */}
-                                        <div className="flex flex-col gap-1 flex-[1]">
-                                            <span className="text-[13px]" style={{ color: 'var(--color-ash)' }}>Currency</span>
-                                            <select
-                                                id="cp-priceCurrency"
-                                                name="priceCurrency"
-                                                value={formData.priceCurrency}
-                                                onChange={handleChange}
-                                                className="w-full bg-transparent outline-none py-4 text-sm cursor-pointer appearance-none transition-colors duration-300"
-                                                style={inputStyle}
-                                                onFocus={handleFocus}
-                                                onBlur={handleBlur}
-                                            >
-                                                {CURRENCIES.map(c => (
-                                                    <option key={c} value={c} style={{ backgroundColor: 'var(--color-porcelain)', color: 'var(--color-obsidian)' }}>{c}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* ── RIGHT COLUMN: Images ── */}
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center justify-between">
-                                    <label className="text-[13px] font-medium" style={{ color: 'var(--color-ash)' }}>
-                                        Images
-                                    </label>
-                                    <span className="text-[10px]" style={{ color: 'var(--color-ash)' }}>
-                                        {images.length}/{MAX_IMAGES}
-                                    </span>
-                                </div>
-
-                                {/* Drop Zone */}
-                                {images.length < MAX_IMAGES && (
-                                    <div
-                                        onDrop={handleDrop}
-                                        onDragOver={handleDragOver}
-                                        onDragLeave={handleDragLeave}
-                                        onClick={() => fileInputRef.current?.click()}
-                                        className="border border-dashed px-8 py-14 lg:py-20 flex flex-col items-center gap-4 cursor-pointer transition-all duration-300"
-                                        style={{
-                                            borderColor: isDragging ? 'var(--color-obsidian)' : 'var(--color-porcelain-dark)',
-                                            backgroundColor: isDragging ? 'rgb(38 38 40 / 0.05)' : 'transparent'
-                                        }}
-                                    >
-                                        {/* Upload icon */}
-                                        <div
-                                            className="w-10 h-10 flex items-center justify-center border transition-colors duration-300"
-                                            style={{ borderColor: isDragging ? 'var(--color-obsidian)' : 'var(--color-porcelain-dark)', color: isDragging ? 'var(--color-obsidian)' : 'var(--color-ash)' }}
-                                        >
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-                                            </svg>
-                                        </div>
-                                        <div className="text-center">
-                                            <p className="text-sm leading-relaxed" style={{ color: 'var(--color-ash)' }}>
-                                                Drop images here or{' '}
-                                                <span style={{ color: 'var(--color-obsidian)', textDecoration: 'underline', textUnderlineOffset: '2px' }}>
-                                                    tap to upload
-                                                </span>
-                                            </p>
-                                            <p className="text-[13px] mt-2" style={{ color: 'var(--color-ash)' }}>
-                                                Up to {MAX_IMAGES} images
-                                            </p>
-                                        </div>
-                                        <input
-                                            ref={fileInputRef}
-                                            type="file"
-                                            accept="image/*"
-                                            multiple
-                                            onChange={handleFileChange}
-                                            className="hidden"
-                                        />
-                                    </div>
-                                )}
-
-                                {/* Image Previews */}
-                                {images.length > 0 && (
-                                    <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-2 mt-1">
-                                        {images.map((img, index) => (
-                                            <div
-                                                key={index}
-                                                className="relative aspect-square overflow-hidden group"
-                                                style={{ backgroundColor: 'var(--color-porcelain-light)' }}
-                                            >
-                                                <img
-                                                    src={img.preview}
-                                                    alt={`Preview ${index + 1}`}
-                                                    className="w-full h-full object-cover"
-                                                />
-                                                {/* Remove overlay */}
-                                                <button
-                                                    type="button"
-                                                    onClick={() => removeImage(index)}
-                                                    className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-xs font-medium tracking-widest "
-                                                    style={{ backgroundColor: 'rgb(38 38 40 / 0.6)', color: 'var(--color-porcelain)' }}
-                                                    aria-label={`Remove image ${index + 1}`}
-                                                >
-                                                    Remove
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* ── Submit Button ── */}
-                        <div className="mt-16 lg:mt-20">
-                            <button
-                                type="submit"
-                                disabled={isSubmitting}
-                                className="w-full py-5 text-[13px] font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                                style={{
-                                    backgroundColor: isSubmitting ? 'var(--color-ash)' : 'var(--color-obsidian)',
-                                    color: 'var(--color-porcelain)',
-                                    fontFamily: 'var(--font-sans)'
-                                }}
-                                onMouseEnter={e => {
-                                    if (!isSubmitting) {
-                                        e.currentTarget.style.backgroundColor = 'var(--color-porcelain-dark)';
-                                        e.currentTarget.style.color = 'var(--color-obsidian)';
-                                    }
-                                }}
-                                onMouseLeave={e => {
-                                    if (!isSubmitting) {
-                                        e.currentTarget.style.backgroundColor = 'var(--color-obsidian)';
-                                        e.currentTarget.style.color = 'var(--color-porcelain)';
-                                    }
-                                }}
-                            >
-                                {isSubmitting ? 'Publishing...' : 'Publish Listing'}
-                            </button>
-                        </div>
-                    </form>
+                {/* On laptops the sheet is as tall as the screen allows: its shape is 10 wide by 9 high */}
+                <div className="lg:sticky lg:top-24 lg:w-[min(56vw,calc((100svh-9rem)*1.11))] lg:self-start">
+                    <ShootSheet
+                        photos={photos}
+                        onPickFiles={() => fileRef.current.click()}
+                        onDropFiles={addPhotos}
+                        onMakeCover={makeCover}
+                        onRemove={removePhoto}
+                        disabled={isSaving}
+                    />
+                    <input
+                        ref={fileRef} type="file" multiple accept={photoTypes.join(',')} aria-label="Photos" className="hidden"
+                        onChange={(e) => { addPhotos(e.target.files); e.target.value = '' }}
+                    />
+                    <p role="status" className={`mt-3 flex justify-between gap-4 text-xs ${photoMessage ? 'text-burgundy' : 'text-ash'}`}>
+                        <span>{photoMessage || 'JPG, PNG, WebP or AVIF, up to 5 MB each'}</span>
+                        <span className="shrink-0 tabular-nums">{photos.length} of {MAX_PHOTOS}</span>
+                    </p>
                 </div>
-            </div>
-        </>
-    );
-};
 
-export default CreateProduct;
+                <div className="mt-10 flex max-w-xl flex-col lg:mt-0">
+                    <Link to="/seller/dashboard" className="self-start text-[13px] text-ash underline underline-offset-4 hover:text-burgundy">Your pieces</Link>
+                    <h1 className="mt-4 font-display text-[2.5rem] leading-[1.05] tracking-[-0.02em] sm:text-5xl xl:text-6xl">
+                        Meet the main <em className="text-burgundy">character</em>
+                    </h1>
+
+                    <div className="mt-9 space-y-7 lg:mt-11">
+                        {/* Typed in the same serif the product page uses. It grows with long titles, but stays one line of text */}
+                        <Field
+                            as="textarea" rows={1} label="Title" placeholder="Name your piece" maxLength={120}
+                            inputClassName="h-auto! resize-none py-2 font-display text-3xl! leading-tight tracking-[-0.01em] [field-sizing:content]"
+                            onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+                            {...fieldProps('title')}
+                            onChange={(e) => setForm({ ...form, title: e.target.value.replace(/\n/g, ' ') })}
+                        />
+                        <div className="flex items-end gap-6">
+                            <Field
+                                label="Price" type="number" min="1" step="0.01" inputMode="decimal" placeholder="1499" className="flex-1"
+                                inputClassName="h-13! text-2xl! tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                                {...fieldProps('priceAmount')}
+                            />
+                            <select aria-label="Currency" {...fieldProps('priceCurrency')} className="h-13 w-24 cursor-pointer border-b border-obsidian/25 bg-transparent text-base outline-none transition-colors focus:border-obsidian">
+                                {currencies.map(currency => <option key={currency}>{currency}</option>)}
+                            </select>
+                        </div>
+                        <Field
+                            as="textarea" rows={2} label="Description" placeholder="What makes it hit? The fabric, the fit, the feel."
+                            inputClassName="h-auto! min-h-20 resize-none py-3 text-base! leading-relaxed [field-sizing:content]"
+                            {...fieldProps('description')}
+                        />
+                    </div>
+
+                    <div className="mt-9">
+                        {error && <p role="alert" className="mb-4 text-[13px] text-burgundy">{error}</p>}
+                        <button type="submit" disabled={isSaving} className="group flex h-14 w-full cursor-pointer items-center justify-between bg-obsidian px-5 text-sm font-medium text-porcelain transition-colors duration-500 hover:bg-burgundy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obsidian disabled:cursor-default disabled:bg-obsidian/40">
+                            {isSaving ? 'Dropping…' : 'Drop it in the shop'}
+                            <span className="flex items-center gap-4">
+                                {Number(form.priceAmount) > 0 && <span className="font-normal tabular-nums">{formatPrice(Number(form.priceAmount), form.priceCurrency)}</span>}
+                                <ArrowRight size={18} strokeWidth={1.25} className="transition-transform duration-500 ease-out group-hover:translate-x-1" />
+                            </span>
+                        </button>
+                        <p className="mt-3 text-xs text-ash">
+                            {missing.length > 0 ? `Still needs ${missing.join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : 'Publishes to the shop. Colors, sizes and stock come next.'}
+                        </p>
+                    </div>
+                </div>
+            </form>
+        </main>
+    )
+}
+
+export default CreateProduct

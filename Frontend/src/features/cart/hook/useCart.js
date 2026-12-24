@@ -1,39 +1,45 @@
-import { addItem, getCart, incrementCartItemApi, createCartOrder, verifyCartOrder } from "../service/cart.api"
+import * as api from "../service/cart.api"
 import { useDispatch } from "react-redux"
-import { setCart, incrementCartItem } from "../state/cart.slice"
+import { setCart } from "../state/cart.slice"
 
+let latestRequest = 0
+let opening = null
 
 export const useCart = () => {
 
     const dispatch = useDispatch()
 
-    async function handleAddItem({ productId, variantId }) {
-        const data = await addItem({ productId, variantId })
-        await handleGetCart() // refresh the bag count in the navbar
-
-        return data
+    async function load() {
+        const request = ++latestRequest
+        const data = await api.getCart()
+        // A slow, older answer must not replace a newer one
+        if (request === latestRequest) dispatch(setCart(data.cart))
     }
 
+    // The navbar and the cart page both ask when the page opens, which only needs one request
     async function handleGetCart() {
-        const data = await getCart()
-        dispatch(setCart(data.cart))
+        opening = opening || load().finally(() => { opening = null })
+        await opening
     }
 
-    async function handleIncrementCartItem({ productId, variantId }) {
-        await incrementCartItemApi({ productId, variantId })
-        dispatch(incrementCartItem({ productId, variantId }))
+    // Makes a change, then loads the cart again so the count, stock and total are right.
+    // Also after a refused change: the stock on the page was probably out of date.
+    async function change(request) {
+        try {
+            return await request
+        } finally {
+            await load()
+        }
     }
 
-    async function handleCreateCartOrder() {
-        const data = await createCartOrder()
-        return data.order
+    return {
+        handleGetCart,
+        handleAddItem: (item) => change(api.addItem(item)),
+        handleIncrementCartItem: (item) => change(api.incrementCartItem(item)),
+        handleDecrementCartItem: (item) => change(api.decrementCartItem(item)),
+        handleRemoveCartItem: (item) => change(api.removeCartItem(item)),
+        handleCreateCartOrder: api.createCartOrder,
+        handleVerifyCartOrder: api.verifyCartOrder
     }
-
-    async function handleVerifyCartOrder({ razorpay_order_id, razorpay_payment_id, razorpay_signature }) {
-        const data = await verifyCartOrder({ razorpay_order_id, razorpay_payment_id, razorpay_signature })
-        return data.success
-    }
-
-    return { handleAddItem, handleGetCart, handleIncrementCartItem, handleCreateCartOrder, handleVerifyCartOrder }
 
 }

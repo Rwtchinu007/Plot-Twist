@@ -3,13 +3,14 @@ import { useSelector } from 'react-redux'
 import { Link } from 'react-router'
 import { useProduct } from '../hooks/useProduct'
 import ProductCard from '../components/ProductCard'
-import { getColorCards } from '../colorCards'
+import ShopHeader from '../components/ShopHeader'
+import { getSavedCards } from '../colorCards'
 
 const Wishlist = () => {
     const { handleGetAllProducts } = useProduct()
     const products = useSelector(state => state.product.products)
     const savedIds = useSelector(state => state.wishlist.ids)
-    const savedCards = getColorCards(products).filter(card => savedIds.includes(card.id))
+    const savedCards = getSavedCards(products, savedIds)
 
     useEffect(() => {
         handleGetAllProducts()
@@ -30,7 +31,7 @@ const Wishlist = () => {
 
     return (
         <main className="min-h-[70vh] px-4 py-14 text-obsidian sm:px-6 lg:py-20">
-            <h1 className="mb-6 font-display text-2xl tracking-[-0.01em] lg:mb-9 lg:text-[1.75rem]">Your wishlist</h1>
+            <ShopHeader label="Wishlist" title="Saved for the sequel" count={savedCards.length} />
             <div className="grid grid-cols-2 gap-x-2 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
                 {savedCards.map(({ id, product, color }) => <ProductCard key={id} product={product} color={color} />)}
             </div>

@@ -19,7 +19,10 @@ const Hero = () => {
 
                 {/* On laptops the height follows the screen, but stays between 45vw and 56.25vw so no model is cropped */}
                 <img
-                    src="/hero_campaign.jpg"
+                    // The same list is preloaded in index.html
+                    src="/hero_campaign-2000.webp"
+                    srcSet="/hero_campaign-960.webp 960w, /hero_campaign-1400.webp 1400w, /hero_campaign-2000.webp 2000w"
+                    sizes="(min-width: 768px) 100vw, 190vw"
                     alt="Four models in Plot Twist streetwear leaning on a green vintage car"
                     fetchPriority="high"
                     className="aspect-[19/20] w-full object-cover object-[55%_100%] [mask-image:linear-gradient(transparent,black_22%)] md:aspect-video md:[mask-image:none] lg:aspect-auto lg:h-[clamp(45vw,88svh,56.25vw)]"

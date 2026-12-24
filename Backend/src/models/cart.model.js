@@ -30,6 +30,8 @@ const cartSchema = new mongoose.Schema({
     ]
 })
 
+cartSchema.index({ user: 1 })
+
 const cartModel = mongoose.model('cart', cartSchema);
 
 export default cartModel;

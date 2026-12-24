@@ -30,7 +30,7 @@ const Register = () => {
 
         try {
             await handleRegister(formData)
-            navigate('/')
+            navigate('/verify-email')
         } catch (error) {
             const data = error.response?.data
             setMessage(data?.message || data?.errors?.[ 0 ]?.msg || 'Could not create your account. Please try again.')
@@ -40,7 +40,7 @@ const Register = () => {
 
     return (
         <AuthLayout
-            image="/auth_register.jpg"
+            image="/auth_register.webp"
             title="Make it yours."
             subtitle="Ordinary ends here. Create your account."
             switchText="Already a member?"
