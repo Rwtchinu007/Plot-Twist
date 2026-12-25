@@ -1,7 +1,7 @@
 // SAMPLE TEXT for the legal pages. It describes how this site works today, but it is not legal advice:
 // have it checked, and replace the contact details, before the shop opens to real customers.
 const email = 'support@plottwist.example'
-const updated = '24 December 2026'
+const updated = '25 December 2026'
 
 export const legalPages = {
     privacy: {
@@ -18,6 +18,7 @@ export const legalPages = {
                     'Delivery details: the addresses you save and the address used for each order.',
                     'Order details: what you bought, the amount, and the payment and delivery status.',
                     'Saved items: your shopping cart and wishlist.',
+                    'Visit details: the pages you open, your device type, your approximate location and how you found us.',
                 ],
             },
             {
@@ -43,6 +44,7 @@ export const legalPages = {
                     'Razorpay, to process payments.',
                     'Delivery partners and the seller of an item, to fulfil your order.',
                     'Google, if you choose to sign in with your Google account.',
+                    'Google Analytics, to count visits and see which pages are used.',
                     'Providers that host our website, database, fonts and images, and that send our emails.',
                     'Authorities, when the law requires it.',
                 ],
@@ -50,7 +52,7 @@ export const legalPages = {
             {
                 id: 'cookies',
                 title: 'Cookies and browser storage',
-                text: 'We use one essential cookie to keep you signed in. If you are not signed in, your wishlist is stored in your own browser. We do not use advertising cookies. Razorpay may set its own cookies when you pay.',
+                text: 'We use one essential cookie to keep you signed in. If you are not signed in, your wishlist is stored in your own browser. Google Analytics sets cookies that count visits. We do not use advertising cookies. Razorpay may set its own cookies when you pay.',
             },
             {
                 id: 'security',

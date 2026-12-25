@@ -18,12 +18,15 @@ function getScriptHashes() {
         .map(([ , code ]) => `'sha256-${crypto.createHash("sha256").update(code).digest("base64")}'`)
 }
 
+// Where Google Analytics sends its visitor counts
+const googleAnalytics = [ "https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.googletagmanager.com" ]
+
 const protectPages = () => helmet({
     contentSecurityPolicy: {
         directives: {
-            scriptSrc: [ "'self'", ...getScriptHashes(), "https://*.razorpay.com" ],
+            scriptSrc: [ "'self'", ...getScriptHashes(), "https://*.razorpay.com", "https://*.googletagmanager.com" ],
             frameSrc: [ "https://*.razorpay.com" ],
-            connectSrc: [ "'self'", "https://*.razorpay.com" ],
+            connectSrc: [ "'self'", "https://*.razorpay.com", ...googleAnalytics ],
             formAction: [ "'self'", "https://*.razorpay.com" ],
             imgSrc: [ "'self'", "data:", "blob:", "https:" ],
             upgradeInsecureRequests: config.NODE_ENV === "production" ? [] : null
