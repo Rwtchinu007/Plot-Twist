@@ -37,10 +37,8 @@ Most of the engineering went into what can go wrong around a sale: two buyers pa
 
 | | |
 | :-- | :-- |
-| **Repository** | [github.com/Rwtchinu007/Snitch](https://github.com/Rwtchinu007/Snitch) |
+| **Repository** | [github.com/Rwtchinu007/Plot-Twist](https://github.com/Rwtchinu007/Plot-Twist) |
 | **Live demo** | [plot-twist-1ti1.onrender.com](https://plot-twist-1ti1.onrender.com). It runs on free hosting, so the first visit can take about a minute. Or follow the [setup guide](#local-installation--setup) to run it locally. |
-
-> The repository keeps its original working name, *Snitch*. The product is called Plot Twist.
 
 ## Application Preview
 
@@ -487,8 +485,8 @@ sequenceDiagram
 **1. Clone and install**
 
 ```bash
-git clone https://github.com/Rwtchinu007/Snitch.git
-cd Snitch
+git clone https://github.com/Rwtchinu007/Plot-Twist.git
+cd Plot-Twist
 npm install --prefix Backend
 npm install --prefix Frontend
 ```
