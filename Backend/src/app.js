@@ -13,12 +13,13 @@ import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20"
 import { config } from "./config/config.js";
 import { paymentWebhook } from "./controllers/cart.controller.js";
+import { serveWebsite } from "./middlewares/website.middleware.js";
 import { limitAll } from "./middlewares/rateLimit.middleware.js";
 import { googleState } from "./services/googleState.service.js";
 
 const app = express();
 
-// The frontend sets its own rules for pages; these headers protect the API answers
+// These headers protect the API answers. The pages get their own rules in serveWebsite
 app.use(helmet());
 app.set("trust proxy", config.TRUST_PROXY);
 if (config.NODE_ENV !== "test") app.use(morgan("dev"));
@@ -48,10 +49,6 @@ passport.use(new GoogleStrategy({
     return done(null, profile);
 }))
 
-app.get("/", (_req, res) => {
-    res.status(200).json({ message: "Server is running" });
-});
-
 app.use("/api/auth", authRouter);
 app.use("/api/products", productRouter);
 app.use("/api/cart", cartRouter);
@@ -60,6 +57,8 @@ app.use("/api/account", accountRouter);
 app.use("/api", (_req, res) => {
     res.status(404).json({ message: "This address does not exist", success: false });
 });
+
+serveWebsite(app);
 
 app.use(handleError);
 

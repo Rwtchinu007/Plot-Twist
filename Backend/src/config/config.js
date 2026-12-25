@@ -30,6 +30,10 @@ if (!process.env.RAZORPAY_KEY_SECRET) {
     throw new Error("RAZORPAY_KEY_SECRET is not defined in environment variables")
 }
 
+// Render sets these two by itself
+const isOnRender = process.env.RENDER === "true"
+const websiteUrl = process.env.FRONTEND_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:5173"
+
 export const config = {
     MONGO_URI: process.env.MONGO_URI,
     JWT_SECRET: process.env.JWT_SECRET,
@@ -39,8 +43,10 @@ export const config = {
     IMAGEKIT_PRIVATE_KEY: process.env.IMAGEKIT_PRIVATE_KEY,
     RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
     RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET,
-    FRONTEND_URL: process.env.FRONTEND_URL || "http://localhost:5173",
-    // The email account of the shop. Without it, emails are only shown in the terminal
+    FRONTEND_URL: websiteUrl.replace(/\/+$/, ""),
+    // Sends emails over HTTPS. Needed on hosts that block email ports, like the free plan of Render
+    BREVO_API_KEY: process.env.BREVO_API_KEY,
+    // Or the email account of the shop. Without either, emails are only shown in the terminal
     SMTP_HOST: process.env.SMTP_HOST,
     SMTP_PORT: Number(process.env.SMTP_PORT) || 587,
     SMTP_USER: process.env.SMTP_USER,
@@ -50,7 +56,8 @@ export const config = {
     // Optional: the secret chosen for the webhook in the Razorpay dashboard
     RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET,
     // How many proxies stand in front of this server. Needed online to see the visitors' real addresses
-    TRUST_PROXY: Number(process.env.TRUST_PROXY) || 0,
+    TRUST_PROXY: Number(process.env.TRUST_PROXY) || (isOnRender ? 1 : 0),
+    IS_ON_RENDER: isOnRender,
     RATE_LIMITS: process.env.RATE_LIMITS !== "off"
 }
 

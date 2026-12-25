@@ -6,7 +6,7 @@ const to = process.argv[ 2 ];
 if (!to) {
     console.log("Add an address: npm run test:email -- you@example.com");
 } else if (!isMailSetUp) {
-    console.log("Fill in SMTP_HOST, SMTP_USER and SMTP_PASS in Backend/.env first.");
+    console.log("Fill in BREVO_API_KEY and MAIL_FROM, or SMTP_HOST, SMTP_USER and SMTP_PASS, in Backend/.env first.");
 } else {
     try {
         await checkMailAccount();

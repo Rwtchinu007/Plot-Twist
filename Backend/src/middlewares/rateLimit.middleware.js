@@ -1,11 +1,15 @@
-import { rateLimit } from "express-rate-limit";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { config } from "../config/config.js";
+
+// Render has several proxies of its own, and Cloudflare in front of them passes on the visitor's real address
+const getVisitor = (req) => ipKeyGenerator((config.IS_ON_RENDER && req.get("cf-connecting-ip")) || req.ip)
 
 const limit = (minutes, max, message, options = {}) => rateLimit({
     windowMs: minutes * 60 * 1000,
     limit: max,
     standardHeaders: "draft-8",
     legacyHeaders: false,
+    keyGenerator: getVisitor,
     skip: () => !config.RATE_LIMITS,
     message: { message, success: false },
     ...options

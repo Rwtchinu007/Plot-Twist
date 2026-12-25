@@ -38,7 +38,7 @@ Most of the engineering went into what can go wrong around a sale: two buyers pa
 | | |
 | :-- | :-- |
 | **Repository** | [github.com/Rwtchinu007/Snitch](https://github.com/Rwtchinu007/Snitch) |
-| **Live demo** | Not deployed yet. Follow the [setup guide](#local-installation--setup) to run it locally. |
+| **Live demo** | Not deployed yet. See [Deployment](#deployment), or follow the [setup guide](#local-installation--setup) to run it locally. |
 
 > The repository keeps its original working name, *Snitch*. The product is called Plot Twist.
 
@@ -567,8 +567,23 @@ The API does not start if one of these is missing (except `NODE_ENV`). Placehold
 | `TRUST_PROXY` | `0` | Number of proxies in front of the API |
 | `RAZORPAY_WEBHOOK_SECRET` | none | Enables `/api/payments/webhook` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | port `587` | Email account. Without it, emails are printed in the terminal during development |
-| `MAIL_FROM` | `SMTP_USER` | Sender shown on emails |
+| `BREVO_API_KEY` | none | Sends emails over HTTPS with Brevo instead of SMTP. Also needs `MAIL_FROM` |
+| `MAIL_FROM` | `SMTP_USER` | Sender shown on emails. Must be verified in Brevo when Brevo is used |
 | `TEST_MONGO_URI` | derived from `MONGO_URI` | Database for tests. Its name must end in `_test` |
+
+## Deployment
+
+One Render web service runs the API and serves the built React site from the same address.
+
+| Setting | Value |
+| :-- | :-- |
+| Root directory | empty |
+| Build command | `npm run build` |
+| Start command | `npm start` |
+
+Set `NODE_ENV=production`, the required variables above, `BREVO_API_KEY` and `MAIL_FROM`. The free plan of Render blocks SMTP ports, so emails go through Brevo's HTTPS API. The website address and proxy settings are detected on Render; set `FRONTEND_URL` only for a custom domain.
+
+Then add `https://<your-app>.onrender.com/api/auth/google/callback` as a redirect URI in Google Cloud, and `https://<your-app>.onrender.com/api/payments/webhook` as a Razorpay webhook for `payment.captured`.
 
 ## Technical Challenges & Solutions
 
@@ -622,7 +637,7 @@ These are planned and **not implemented yet**:
 - **Gender and category fields in the listing form.** Only imported products have them today, so new listings appear in the shop but not on the men's or women's pages
 - **Price, size and colour filters**, with filtering and pagination on the server
 - **Newsletter delivery** for the sign-up form in the footer
-- **Deployment and continuous integration**
+- **Continuous integration**
 
 ## Developer Information
 

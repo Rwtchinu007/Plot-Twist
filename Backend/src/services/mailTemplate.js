@@ -9,10 +9,12 @@ const COLORS = { porcelain: "#f1ede1", light: "#faf8f2", obsidian: "#262628", as
 const SERIF = "Newsreader,Georgia,'Times New Roman',serif"
 const SANS = "Geist,'Helvetica Neue',Helvetica,Arial,sans-serif"
 
+export const BANNER_CID = "banner@plottwist"
+
 const banner = {
     filename: "plot-twist.jpg",
     path: fileURLToPath(new URL("../assets/email-banner.jpg", import.meta.url)),
-    cid: "banner@plottwist",
+    cid: BANNER_CID,
     contentDisposition: "inline"
 }
 
@@ -59,7 +61,7 @@ export function writeMail({ title, preview, greeting, lines, button, note }) {
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="${COLORS.porcelain}"><tr><td align="center" style="padding:32px 14px">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:560px">
 <tr><td bgcolor="${COLORS.obsidian}" style="line-height:0">
-<img src="cid:${banner.cid}" width="560" alt="Plot Twist" style="display:block;width:100%;height:auto;border:0;font-family:${SERIF};font-size:30px;line-height:90px;text-align:center;color:${COLORS.porcelain}">
+<img src="cid:${BANNER_CID}" width="560" alt="Plot Twist" style="display:block;width:100%;height:auto;border:0;font-family:${SERIF};font-size:30px;line-height:90px;text-align:center;color:${COLORS.porcelain}">
 </td></tr>
 <tr><td class="inner" bgcolor="${COLORS.light}" style="padding:40px 44px 42px">
 <h1 class="title" style="margin:0 0 22px;font-family:${SERIF};font-size:38px;font-weight:400;line-height:1.1;letter-spacing:-0.02em;color:${COLORS.obsidian}">${accent(title)}</h1>

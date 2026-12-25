@@ -6,7 +6,7 @@ import { getTestDatabase } from "../testDatabase.js";
 
 const uri = getTestDatabase("plot_twist_e2e_test");
 Object.assign(process.env, {
-    MONGO_URI: uri, NODE_ENV: "test", RATE_LIMITS: "off", SMTP_HOST: "", FRONTEND_URL: "http://localhost:4180",
+    MONGO_URI: uri, NODE_ENV: "test", RATE_LIMITS: "off", SMTP_HOST: "", BREVO_API_KEY: "", FRONTEND_URL: "http://localhost:4180",
     JWT_SECRET: "test-secret", GOOGLE_CLIENT_ID: "test", GOOGLE_CLIENT_SECRET: "test", IMAGEKIT_PRIVATE_KEY: "test",
     RAZORPAY_KEY_ID: "rzp_test_x", RAZORPAY_KEY_SECRET: "test-key-secret", RAZORPAY_WEBHOOK_SECRET: "test-webhook-secret"
 });

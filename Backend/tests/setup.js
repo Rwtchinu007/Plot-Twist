@@ -5,7 +5,7 @@ import { getTestDatabase } from "./testDatabase.js";
 process.env.MONGO_URI = getTestDatabase();
 process.env.NODE_ENV = "test";
 process.env.RATE_LIMITS = "off"; // security.test.js turns them on
-Object.assign(process.env, { SMTP_HOST: "smtp.test", SMTP_USER: "shop@smtp.test", SMTP_PASS: "test" });
+Object.assign(process.env, { BREVO_API_KEY: "", SMTP_HOST: "smtp.test", SMTP_USER: "shop@smtp.test", SMTP_PASS: "test" });
 process.env.FRONTEND_URL = "http://localhost:5173";
 // Made-up keys: nothing in the tests talks to Google, ImageKit or Razorpay
 Object.assign(process.env, {
