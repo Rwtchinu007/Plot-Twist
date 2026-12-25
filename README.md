@@ -38,7 +38,7 @@ Most of the engineering went into what can go wrong around a sale: two buyers pa
 | | |
 | :-- | :-- |
 | **Repository** | [github.com/Rwtchinu007/Snitch](https://github.com/Rwtchinu007/Snitch) |
-| **Live demo** | Not deployed yet. See [Deployment](#deployment), or follow the [setup guide](#local-installation--setup) to run it locally. |
+| **Live demo** | [plot-twist-1ti1.onrender.com](https://plot-twist-1ti1.onrender.com). It runs on free hosting, so the first visit can take about a minute. Or follow the [setup guide](#local-installation--setup) to run it locally. |
 
 > The repository keeps its original working name, *Snitch*. The product is called Plot Twist.
 
