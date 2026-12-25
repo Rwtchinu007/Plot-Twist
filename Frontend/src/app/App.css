@@ -30,6 +30,11 @@ body {
     color: var(--color-obsidian);
 }
 
+/* iPhones zoom in on fields with smaller text and stay zoomed in */
+@media (pointer: coarse) {
+    input, select, textarea { font-size: 16px; }
+}
+
 @keyframes photo-in {
     from { opacity: 0; transform: scale(1.05); }
 }
